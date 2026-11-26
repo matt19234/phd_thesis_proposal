@@ -1,0 +1,66 @@
+% \documentclass[11pt,letterpaper]{article}
+% \documentclass[11pt,letterpaper,twocolumn,titlepage]{article}
+\documentclass[11pt,letterpaper,titlepage]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\setstretch{1.0} % change line spacing
+
+% \usepackage{mathptmx}       % Times for text and math (load before other font/math packages)
+% \usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+% \usepackage[utf8]{inputenc} % allow utf-8 input
+
+\usepackage{dsfont}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{url}
+\usepackage{enumerate}
+\usepackage{subcaption}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}         % colors
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+\usepackage{cleveref}
+\usepackage{natbib}
+\usepackage{tikz}
+\input{notations}
+
+\allowdisplaybreaks
+
+\title{A Thesis Proposal for \\ Tight and Practical Accounting of Private Machine Learning}
+\author{Matthew Regehr}
+\date{\today}
+
+\begin{document}
+    \maketitle
+
+    \begin{abstract}
+        \todo{}
+
+        % We study privacy filters, which enable privacy accounting for differentially private (DP) mechanisms with adaptively chosen privacy characteristics. We show that the worst-case privacy loss of interacting with any privacy filter is characterized by a Bellman equation. We apply this theory to develop residue filters, which unify existing privacy filters. We develop the Gaussian DP (GDP) residue filter, which strictly improves upon the na\"ive GDP filter. We show that, in the average case, this new filter asymptotically permits as many pure DP queries as in the non-adaptive case and a factor $\pi/2$ more pure DP queries than the na\"ive GDP filter. We also show that residue filters capture the natural filter, which promises greater utility by leveraging exact privacy accounting techniques. Earlier privacy filters consider only simple privacy parameters such as R\'enyi-DP or GDP parameters. Natural filters account for the entire privacy profile of every query, promising more efficient use of a given privacy budget. We show that, contrary to other forms of DP, natural privacy filters are not free in general. We present a characterization of when a family of private queries admits free natural filters for a given budget. In particular, only families of privacy mechanisms that are totally-ordered when composed admit free natural privacy filters with respect to an arbitrary privacy budget. Finally, we show that, while the natural approximate-DP filter can fail in the presence of an adaptive adversary, it cannot fail too badly: the output remains approximate-DP with parameters at most poly-logarithmically worse than the intended privacy parameters.
+    \end{abstract}
+
+    \pagestyle{empty}
+    \tableofcontents
+    \clearpage
+    \pagestyle{plain}
+    \pagenumbering{arabic}
+
+    \input{intro}
+    \input{prelims}
+    \input{shuffle}
+    \input{filter}
+    \input{conclusion}
+
+    \onecolumn
+    \bibliographystyle{alpha}
+    \bibliography{main}
+\end{document}

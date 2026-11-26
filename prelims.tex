@@ -1,0 +1,177 @@
+\section{Technical Preliminaries}
+\label{sec:preliminaries}
+
+\todo{warn to skip}
+
+In our work we reason about the composition of adaptive mechanisms, which are permitted to inspect outcomes of any previously run mechanism. It is enough to define adaptivity for just two rounds of interaction as we can define more complex adaptively composed mechanisms inductively.
+
+\begin{definition}
+    Let $M_1 : \cD \to \cY_1$ be a mechanism and let $M_2 : \cD \times \cY_1 \to \cY_2$ be an adaptive mechanism. The adaptive composition of $M_1$ and $M_2$ is the mechanism
+    \begin{align*}
+        (M_1 \otimes M_2)(D) := (Y_1, Y_2), Y_1 \sim M_1(D), Y_2 \sim M_2(D; Y_1).
+    \end{align*}
+\end{definition}
+
+It is natural in general to view the privacy characteristics of any private mechanism as a hypothesis testing problem \cite{WassermanZ10,DongRS19}. As such it is desirable to furnish hypothesis testing problems $(P, Q)$ with some kind of ordering so that we can compare the privacy guarantees offered by various mechanisms. We also require an ordering so that we can make sense of natural privacy filters. Fortunately testing pairs can be equipped with a very natural order, namely the Blackwell order. While the Blackwell order is related to data-processing inequalities, its independent use for comparing privacy guarantees originates with \cite{DongRS19}.
+
+\begin{definition}
+    \label{def:dominating}
+    For a pair of distributions $(P, Q)$ defined on a common probability space $\Omega$ and a second pair $(P', Q')$ defined on $\Omega'$, we say that $(P', Q')$ dominates $(P, Q)$ in the Blackwell order, written $(P, Q) \preceq (P', Q')$, if we can find a Markov kernel $\kappa$ from $\Omega'$ to $\Omega$ such that $P = \kappa P'$ and $Q = \kappa Q'$. We write $(P, Q) \prec (P', Q')$ if $(P, Q) \preceq (P', Q')$ but not vice-versa.
+    If $(P, Q) \preceq (Q, P) \preceq (P, Q)$ the pair is called symmetric.
+\end{definition}
+
+Informally, the Blackwell order says that more information is available for distinguishing $P'$ and $Q'$ compared to $P$ vs $Q$. For mechanisms, we can interpret this as $(M(D_1), M(D_2)) \preceq (M'(D_1), M'(D_2))$ when $M$ can be reconstructed from $M'$ by introducing additional randomness through the kernel $\kappa$. Note that the Blackwell order is a partial order.
+
+Instead of carrying around a pair of distributions to represent the privacy characteristics of a mechanism, we can consolidate them into a privacy loss distribution (PLD) \cite{DworkR16}. As we will see, the PLD possesses very desirable composition properties and is a practical basis for privacy loss computations.
+To formalize the PLD, we require likelihood ratios. Recall that, for a distribution $P$ absolutely continuous with respect to a distribution $Q$ ($P \ll Q$) on a probability domain $\Omega$, their likelihood ratio is the Radon-Nikodym derivative $\frac{dP}{dQ}$. However, in some cases, we would like to consider private mechanisms that violate absolute continuity and still construct the PLD. In this case, we consider the Lebesgue decomposition of $P = P_\ll + P_\bot$ into absolutely continuous and singular components. For points in the support of the singular measure $P_\bot$, we assign likelihood $\infty$ and, for points outside, we may safely assign the likelihood $dP_\ll/dQ$. For simplicity, we denote this extended likelihood ratio as $dP/dQ$.
+
+\begin{definition}
+    Let $P$ and $Q$ be distributions on $\Omega$. The PLD of $(P, Q)$, denoted $\pld(P \parallel Q)$, is the distribution over $\overline{\bR} := \bR \cup \{\pm\infty\}$ of $\log(\frac{dP}{dQ}(\omega)), \omega \sim P$.
+\end{definition}
+
+For shorthand, we denote by $\pld(M) := \pld(M(D_1) \parallel M(D_2))$ the PLD of a mechanism $M$. Note that a distribution can be easily recognized as a PLD as follows.
+
+\begin{proposition}
+    A distribution $L$ on $\overline{\bR}$ is the PLD of some $(P, Q$) if and only if it satisfies $\E_{Z \sim L}[e^{-Z}] \leq 1$. In this case, one such pair is $(L, L')$ where $L'$ is the Esscher tilt of $L$, namely $dL'(z) := e^{-z} dL(z)$ for $z \in \bR$ and $L'(\{-\infty\}) := 1 - \E_{Z \sim L}[e^{-Z}]$.
+\end{proposition}
+
+PLDs also inherit the Blackwell order: For PLDs $L$ and $L'$, we say that $L \preceq L'$ if there exist pairs $(P, Q)$ and $(P', Q')$ such that $L := \pld(P \parallel Q)$, $L' = \pld(P' \parallel Q')$, and $(P, Q) \preceq (P', Q')$. It is straightforward to show that this order is well-defined regardless of the underlying representations $(P, Q)$ and $(P', Q')$. When equipped with the Blackwell order, PLDs also form a partially-ordered commutative monoid under convolution.
+
+\begin{proposition}
+    \label{prop:pld_convolution_properties}
+    For any PLDs $L_1, L_2, L_3, L'_1, L'_2$,
+    \begin{enumerate}
+        \item The convolution $L_1 \oplus L_2$ is also a PLD;
+        \item The identically zero distribution $\Iddist$ and the identically $\infty$ distribution, also denoted $\infty$, are PLDs such that $\Iddist \preceq L_1 \preceq \infty$, $L_1 \oplus \Iddist = L_1$, and $L_1 \oplus \infty = \infty$;
+        \item $(L_1 \oplus L_2) \oplus L_3 = L_1 \oplus (L_2 \oplus L_3)$;
+    \item $L_1 \oplus L_2 = L_2 \oplus L_1$; and
+        \item If $L_2 \preceq L'_2$, then $L_1 \oplus L_2 \preceq L_1 \oplus L'_2$.
+    \end{enumerate}
+\end{proposition}
+
+A highly prized property of PLDs is that the privacy characteristics of an adaptive mechanism correspond to convolution of PLDs, provided that each component fixes a privacy budget in advance. This is important because the convolution of a long sequence of distributions can be computed very efficiently by applying the fast Fourier transform \cite{KoskelaJH20}. Note that we will require more than this to understand fully adaptive composition.
+
+\begin{proposition}
+    \label{prop:composition_convolution}
+    Let $M_1 : \cD \to \cY_1$, $M'_1 : \cD \to \cY'_1$, $M_2 : \cD \times \cY_1 \to \cY_2$, and $M'_2 : \cD \times \cY'_1 \to \cY'_2$ be adaptive mechanisms such that $\pld(M_1) \preceq \pld(M'_1)$ and $\pld(M_2(\cdot; y_1)) \preceq \pld(M'_2(\cdot; y_1))$ for every $y_1 \in \cY_1$. Then $\pld(M_1 \otimes M_2) \preceq \pld(M'_1 \otimes M'_2)$. Moreover, if $\pld(M_1) = L_1$ and $\pld(M_2(\cdot; y_1)) = L_2$ for every $y_1 \in \cY_1$, then $\pld(M_1 \otimes M_2) = L_1 \oplus L_2$.
+\end{proposition}
+
+We also define a few important classes of PLDs that will feature later in our discussion.
+
+\begin{definition}
+    \label{def:pld_class}
+    We denote by $\cLall$ the set of all PLDs and by $\cLsym := \{\pld(P \parallel Q) : (P, Q) \text{ symmetric}\}$ the set of all symmetric PLDs.
+\end{definition}
+
+\begin{definition}
+    \label{def:approx_pure_dp}
+    For $\eps \geq 0$, $\delta \in [0, 1]$, let
+    \begin{align*}
+        R_{\eps, \delta} := \pld(\delta 1_{\bot} + (1 - \delta)\textrm{Bern}(1/(1 + e^\eps)) \parallel \delta 1_{\top} + (1 - \delta)\textrm{Bern}(1/(1 + e^{-\eps})))
+    \end{align*}
+    We say that $L \in \cLall$ satisfies $(\eps, \delta)$-DP if $L \preceq R_{\eps, \delta}$ or $\eps$-DP if $L \preceq R_\eps := R_{\eps, 0}$. We denote $\cLpure := \{R_\eps : \eps \geq 0\}$ and $\cLapprox := \{R_{\eps, \delta} : \eps \geq 0, \delta \in [0, 1]\}$.
+\end{definition}
+
+\begin{definition}
+    \label{def:gdp}
+    For $\mu \geq 0$, we define $G_\mu := \pld(N(0, 1) \parallel N(\mu, 1))$ and say that $L \in \cLall$ satisfies $\mu$-GDP when $L \preceq G_\mu$. We denote $\cLgdp := \{G_\mu : \mu \geq 0\}$.
+\end{definition}
+
+\begin{definition}
+    \label{def:rdp}
+    Lastly, we say that $L \in \cLall$ satisfies $(\alpha, \rho$)-RDP if $\E_{Z \sim L}[e^{(\alpha - 1)Z}] \leq e^{(\alpha - 1)\rho}$.
+\end{definition}
+
+All three forms of privacy offer simple composition guarantees: For pure DP, $R_{\eps_1} \oplus R_{\eps_2} \preceq R_{\eps_1 + \eps_2}$ \cite{dwork2006calibrating}, for GDP $G_{\mu_1} \oplus G_{\mu_2} = G_{\sqrt{\mu_1^2 + \mu_2^2}}$ \cite{DongRS19}, and given $L_1$ satisfying $(\alpha, \rho_1)$-RDP and $L_2$ satisfying $(\alpha, \rho_2)$-RDP, $L_1 \oplus L_2$ satisfies $(\alpha, \rho_1 + \rho_2)$-RDP \cite{mironov2017renyi}. More discussion of symmetry can be found in \Cref{app:symmetry}.
+
+Closely related to the PLD is the hockey-stick curve: a convex reparameterization of the privacy profile, which is in turn a generalization of $(\eps, \delta)$-DP.
+
+\begin{definition}
+    For a pair of distributions $(P, Q)$ over $\Omega$, their hockey-stick divergence at order $x \in \bR^\times := (0, \infty)$ is
+    \begin{align*}
+        H_x(P \parallel Q) := \sup_{E \subseteq \Omega} P(E) - xQ(E).
+    \end{align*}
+\end{definition}
+
+For convenience, we write $H_x(M) := H_x(M(D_1) \parallel M(D_2))$ and sometimes $h_M(x) := H_x(M)$ for the hockey-stick curve of a mechanism $M$.
+The hockey-stick curve is very closely related to the classical $(\eps, \delta)$ form of differential privacy: a mechanism $M$ satisfies $(\eps, \delta)$-DP exactly when $H_{e^\eps}(M) \leq \delta$. In general, hockey-stick curves are characterized by a few simple conditions.
+
+\begin{proposition}[\cite{ZhuDW22} Lemma 9]
+    \label{prop:hs_characterization}
+    A curve $h : \bR^\times \to [0, 1]$ is the hockey-stick curve of some $(P, Q)$ iff $h$ is convex and decreasing with $\lim_{x \to 0}h(x) = 1$ and $h(x) \geq 1 - x$ for all $x \in \bR^\times$.
+\end{proposition}
+
+Hockey-stick curves are also closely related to PLDs and can be fully recovered from the PLD via the following formula. The proof is in \Cref{app:prelim_proofs}. Note that we denote $(t)_+ := \max\{t, 0\}$.
+
+\begin{proposition}
+    \label{prop:pld_to_hs}
+    For any pair $(P, Q)$ with likelihood $\ell$ and $x \in \bR^\times$,
+    \begin{align*}
+        H_x(P \parallel Q)
+            = \E_{Y \sim P}[(1 - x/\ell(Y))_+]
+            = \E_{Z \sim \pld(P \parallel Q)}[(1 - xe^{-Z})_+].
+    \end{align*}
+\end{proposition}
+
+For convenience, we will sometimes write $h_L$ to denote the unique hockey-stick curve associated to a PLD $L$, namely $h_L(x) := \E_{Z \sim L}[(1 - xe^{-Z})_+]$. Moreover, like PLDs, hockey-stick curves also capture adaptive composition in a natural way. The proof is also in \Cref{app:prelim_proofs}.
+
+\begin{proposition}
+    \label{prop:hockey_stick_composition}
+    Let $M_1 : \cD \to \cY_1$ and $M_2 : \cD \times \cY_1 \to \cY_2$ be adaptive mechanisms and let $\ell^1 := \frac{dM_1(D_1)}{dM_1(D_2)}$ denote the likelihood ratio for $M_1$. Then
+    \begin{align*}
+        h_{M_1 \otimes M_2}(x) = \E_{Y_1 \sim M_1(D_1)}[h_{M_2(\cdot; Y_1)}(x/\ell^1(Y_1))].
+    \end{align*}
+\end{proposition}
+
+Our last characterization of privacy is given the Type I/Type II error tradeoff curve, also known as the $f$-DP framework of privacy \cite{DongRS19}.
+
+\begin{definition}
+    Let $(P, Q)$ be distributions on $\Omega$. For a randomized hypothesis test $\phi : \Omega \to \Delta(\{P, Q\})$, we call $\alpha_\phi := \bP_{\omega \sim P, \mu \sim \phi(\omega)}[\mu = Q]$ its Type I error and $\beta_\phi := \bP_{\omega \sim Q, \mu \sim \phi(\omega)}[\mu = P]$ its Type II error. The tradeoff curve for $(P, Q)$ is defined as
+    \begin{align*}
+        T_\alpha(P \parallel Q) := \inf_{\phi} \{\beta_\phi : \alpha_\phi \leq \alpha\}.
+    \end{align*}
+\end{definition}
+
+In general, we can characterize valid tradeoff curves as follows.
+
+\begin{proposition}[\cite{DongRS19} Proposition 2.2]
+    \label{prop:tradeoff_characterization}
+    A curve $\tau : [0, 1] \to [0, 1]$ is the tradeoff curve for some $(P, Q)$ iff $\tau$ is continuous, convex, decreasing, and $\tau(\alpha) \leq 1 - \alpha$ for all $\alpha \in [0, 1]$.
+\end{proposition}
+
+As with hockey-stick curves, the PLD determines the tradeoff curve (see \Cref{prop:pld_to_tradeoff}). For convenience, we denote the tradeoff curve corresponding to a PLD $L$ as $\tau_L$. It is common to represent the privacy characteristics of a mechanism by either its hockey-stick curve or its tradeoff curve. We show that there is a natural link between these representations via inversion and convex conjugacy. For a tradeoff function $\tau$ of a testing problem $(P, Q)$, we write $\tau^{-1}(\beta) := \inf\{\alpha \in [0, 1] : \tau(\alpha) \leq \beta\}$ for its inverse, namely the tradeoff curve for the testing problem $(Q, P)$. For a convex function $g$, we denote its convex conjugate by $g^*(y) := \sup_{x \in \mathbb{R}} xy - g(x)$. Note that we can extend tradeoff functions to the real-line by setting them to $\infty$ outside their support $[0, 1]$. Note that a special case of the following formula appears in \cite{DongRS19} (Prop 2.12) for symmetric tradeoff functions but this generalization is new to the best of our knowledge. It also appears independently as Lemma 10 in \cite{glasserman2026privacy}. We give a proof in \Cref{app:prelim_proofs}.
+
+\begin{proposition}
+    \label{prop:tradeoff_to_hs}
+    Let $(P, Q)$ be a pair of distributions with tradeoff function $\tau(\alpha) := T_\alpha(P \parallel Q)$ and hockey-stick curve $h(x) := H_x(P \parallel Q)$. Then
+    \begin{align*}
+        h(x) = 1 + (\tau^{-1})^*(-x)
+    \end{align*}
+\end{proposition}
+
+It follows as a natural consequence that the Blackwell order on pairs, the ordering induced by
+the tradeoff function, as well as the hockey-stick induced ordering are all equivalent.
+
+\begin{proposition}
+    \label{prop:f-hs-equivalence}
+    Let $(P, Q)$ and $(P', Q')$ be pairs of distributions with tradeoff functions $\tau$ and $\tau'$ respectively as well as hockey-stick curves $h$ and $h'$ respectively. Then
+    \begin{align*}
+        (P, Q) \preceq (P', Q') \iff \tau \succeq \tau' \iff h \preceq h'.
+    \end{align*}
+\end{proposition}
+
+The equivalence of the first and second ordering is given by a celebrated theorem of Blackwell \cite[Theorem 10]{Bla51}. As for the equivalence of the second and third ordering, this now follows by applying Fenchel–Moreau duality to \Cref{prop:tradeoff_to_hs} and recalling that convex conjugation is an order-reversing operation.
+
+As a consequence, it turns out that PLDs endowed with the Blackwell order possess the same remarkable completeness property that enables analysis in the real numbers.
+
+\begin{proposition}\label{prop:sup-conv}
+    For any non-empty family of PLDs $\mathcal{L}$, there exists a unique PLD $\sup \mathcal{L}$ that dominates $\mathcal{L}$ but is dominated by every upper bound for $\mathcal{L}$. In this case,
+    \begin{enumerate}[(i)]
+        \item $h_{\sup \mathcal{L}}(x) = \sup\{h_L(x) : L \in \mathcal{L}\}$
+        \item $\tau_{\sup \mathcal{L}} = \conv\{\tau_L : L \in \mathcal{L}\}$
+    \end{enumerate}
+    where $(\conv{\cF})(\alpha) := \sup\{f(\alpha) : f \text{ is convex}, f \preceq \cF\}$ denotes the lower convex envelope.
+\end{proposition}
+
+This result follows immediately from \Cref{prop:f-hs-equivalence} and from noticing that the properties characterizing hockey-stick curves (see \Cref{prop:hs_characterization}) are all closed under pointwise suprema. Part (ii) follows from noticing that all of the properties of tradeoff curves (see \Cref{prop:tradeoff_characterization}) are also closed under the lower convex envelope operation. Notice that it may be the case that $\sup{\cL} = \infty$. Also notice that we may construct infima of privacy losses in an analogous manner, namely by taking lower convex envelopes of hockey-stick curves or by taking pointwise suprema of tradeoff curves. We will not require infima for our work but we do rely on the supremum extensively in order to reason about natural privacy filters.
+As far as we are aware, the completeness property of PLDs has not actually been documented in the literature.

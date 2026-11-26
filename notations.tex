@@ -1,0 +1,114 @@
+% \newcommand{\conv}{\textsc{conv}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\compose}{\operatorname{compose}}
+\newcommand{\fid}{f_{\operatorname{id}}}
+
+\newcommand{\pld}{\operatorname{PLD}}
+\newcommand{\PLD}{\operatorname{PLD}}
+\newcommand{\Adv}{\operatorname{Adv}}
+\newcommand{\Filter}{\operatorname{Filter}}
+\newcommand{\Nat}{\operatorname{Nat}}
+\newcommand{\Update}{\operatorname{Update}}
+\renewcommand{\epsilon}{\varepsilon}
+
+\newcommand{\algcomment}[1]{\hfill{$\triangleright$~{\em #1}}}
+\newcommand{\YIELD}{\STATE \textbf{yield} }
+\newcommand{\BREAK}{\STATE \textbf{break} }
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{remark}{Remark}{Remarks}
+\newtheorem{observation}[theorem]{Observation}
+\crefname{observation}{Observation}{Observations}
+
+\newcommand{\datasets}{\mathcal{D}}
+\newcommand{\dataset}{D}
+\newcommand{\mechanism}{\mathcal{M}}
+\newcommand{\hypothesis}{\mathrm{H}}
+
+\newcommand{\1}{\mathds{1}}
+\newcommand{\ind}{\perp\!\!\!\!\perp} 
+\newcommand{\E}{\mathop{\mathbb{E}}}
+\newcommand{\mP}{\mathop{\mathbb{P}}}
+\newcommand{\BC}{\mathop{BC}}
+
+\newcommand{\bE}{\mathbb{E}}
+\newcommand{\bN}{\mathbb{N}}
+\newcommand{\bP}{\mathbb{P}}
+\newcommand{\bR}{\mathbb{R}}
+\newcommand{\bZ}{\mathbb{Z}}
+
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cLall}{\cL_{\mathrm{all}}}
+\newcommand{\cLsym}{\cL_{\mathrm{sym}}}
+\newcommand{\cLpure}{\cL_{\mathrm{pure}}}
+\newcommand{\cLapprox}{\cL_{\mathrm{approx}}}
+\newcommand{\cLgdp}{\cL_{\mathrm{gdp}}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cX}{\mathcal{X}}
+
+\newtheoremstyle{TheoremNum}
+{\topsep}{\topsep}              %%% space between body and thm
+{\itshape}                      %%% Thm body font
+{}                              %%% Indent amount (empty = no indent)
+{\bfseries}                     %%% Thm head font
+{.}                             %%% Punctuation after thm head
+{ }                             %%% Space after thm head
+{\thmname{#1}\thmnote{ \bfseries #3}}%%% Thm head spec
+\theoremstyle{TheoremNum}
+\newtheorem{numberedprop}{Proposition}
+\newtheorem{numberedlemma}{Lemma}
+
+\DeclareMathOperator{\supp}{supp}
+
+\newcommand{\eps}{\epsilon}
+\newcommand{\bp}{\mathbf{p}}
+\newcommand{\beps}{\boldsymbol{\eps}}
+\newcommand{\bell}{\boldsymbol{\ell}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\RRd}{\RR^{\downarrow}}
+\newcommand{\adv}{\mathcal{A}}
+\newcommand{\mech}{\mathcal{M}}
+\newcommand{\nullmech}{\text{NULL}}
+\newcommand{\Iddist}{\text{Id}}
+\newcommand{\postproc}{\mathrm{Proc}}
+\newcommand{\bj}{\mathbf{j}}
+\newcommand{\bzero}{\mathbf{0}}
+\newcommand{\bone}{\mathbf{1}}
+\newcommand{\bt}{\mathbf{t}}
+\newcommand{\tX}{\tile{X}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\Ber}{\mathrm{Ber}}
+\newcommand{\Var}{\mathrm{Var}}
+\def \Paren#1{{\left({#1}\right)}}
+\def \Brack#1{{\left[{#1}\right]}}
+\def \Curly#1{{\left\{{#1}\right\}}}
+\newcommand{\tdelta}{\tilde{\delta}}
+\newcommand{\bb}{\mathbf{b}}
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bv}{\mathbf{v}}
+\newcommand{\RR}{\mathrm{RR}}
+\newcommand{\tp}{\tilde{p}}
+\newcommand{\teps}{\tilde{\eps}}
+\newcommand{\disc}{\mathrm{disc}}
+\newcommand{\AddFilter}{\operatorname{Discrete}}
+\newcommand{\ViewAddFilter}{M^{\mathrm{discrete}}_{\cA}}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO] #1}}

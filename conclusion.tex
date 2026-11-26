@@ -1,0 +1,17 @@
+\section{Conclusion}
+
+\todo{discuss shuffle and more general program}
+
+In this work, we study privacy filters, which allow flexible adaptive interaction with sensitive data. Prior work has developed valid filters based on inexact scalar composition forms of privacy accounting. We consider the natural filter, which purports to bring exact privacy accounting into the setting of full adaptivity.
+
+To this end, we develop general-purpose theoretical tools for analyzing the privacy cost of adaptive interaction under arbitrary privacy constraints. We apply these tools to develop the residue filters, which unify known privacy filters in addition to the natural filter.
+
+By applying our new analytical tools for adaptive interaction to the natural filter, we show that the natural filter does not generally ensure its claimed privacy guarantee. In particular, we show that a strong and unrealistic total-ordering condition is required for the natural filter to achieve its intended privacy cost.
+
+We also present a new analysis of the natural filter via discrete approximation showing that, although the natural filter fails, its true privacy cost is at most logarithmically larger than its intended privacy cost, growing with the number of rounds of interaction. It is an interesting question for future work whether the privacy blowup incurred by the natural filter can be reduced from logarithmic down to a constant. Likewise, a complementary direction is to show a quantitative lower bound on this blowup matching the upper bound.
+
+Finally, while we have shown that full adaptivity necessarily brings some privacy overhead, we show a path toward ensuring this overhead tends to zero asymptotically. In particular, we construct a new privacy filter, the GDP residue filter, which offers greater utility than the original GDP filter. For pure DP queries, we show that the GDP residue filter permits asymptotically as many fully adaptive queries as in the non-adaptive setting. We propose that an important direction for future research is to construct new kinds of residue filters with asymptotically vanishing overhead for practical applications, including private machine learning.
+
+\section*{Declaration}
+
+Note that text in this document comes from the preprint \cite{regehr2026privacy}, where I am lead author.
