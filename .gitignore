@@ -1,4 +1,5 @@
 __pycache__
+materials
 
 .DS_Store
 *.aux
@@ -7,7 +8,7 @@ __pycache__
 *.blg
 *.log
 *.out
-*.pdf
 *.toc
 *.run.xml
 *.txt
+main.pdf
