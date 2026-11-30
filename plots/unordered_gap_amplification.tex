@@ -1,0 +1,103 @@
+\documentclass[tikz,border=7pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+
+\begin{tikzpicture}[
+  x=3.2cm,y=2cm,
+  >=Stealth,
+  line cap=round,line join=round,
+  every node/.style={font=\small},
+  curve/.style={line width=1.1pt},
+  guide/.style={black!35,densely dashed,line width=.4pt},
+  axis/.style={black!80,line width=.55pt},
+  crossing/.style={fill=black,draw=white,line width=.35pt}
+]
+  % \definecolor{interleavingA}{HTML}{D33D3D}
+  % \definecolor{interleavingB}{HTML}{2469B3}
+  \definecolor{interleavingA}{HTML}{CA6627}
+  \definecolor{interleavingB}{HTML}{4B9C7A}
+  \def\geomA{2.25}
+
+  % Crossings and their projections onto the horizontal axis.
+  \foreach \xx/\yy in {
+    0.444444444/2.25,
+    0.666666667/1.5,
+    1/1,
+    1.5/0.666666667,
+    2.25/0.444444444,
+    3.375/0.296296296
+  }{
+    \draw[guide] (\xx,0) -- (\xx,\yy);
+  }
+
+  % The finite polylines are restrictions of the exact bi-infinite curves.
+  % For a chord of c/x on [t,a*t], solve its equation for x at a given y.
+  \pgfmathsetmacro{\reciprocalC}{150/169}
+  \pgfmathsetmacro{\leftKnot}{(15/13)*pow(\geomA,-2)}
+  \pgfmathsetmacro{\aTopX}{(1+\geomA)*\leftKnot
+    -\geomA*\leftKnot*\leftKnot/\reciprocalC*3.05}
+  \pgfmathsetmacro{\leftKnot}{(45/26)*pow(\geomA,-3)}
+  \pgfmathsetmacro{\bTopX}{(1+\geomA)*\leftKnot
+    -\geomA*\leftKnot*\leftKnot/\reciprocalC*3.45}
+  \begin{scope}
+    \clip (0,0) rectangle (3.78,3.55);
+    \draw[curve,interleavingA,
+      {Stealth[length=2mm,width=1.3mm]}-{Stealth[length=2mm,width=1.3mm]}]
+      (\aTopX,3.05) --
+      plot[variable=\k,domain=-1:1,samples=3]
+        ({(15/13)*pow(\geomA,\k)},
+         {(10/13)*pow(\geomA,-\k)})
+      -- (3.68,0.278445);
+
+    \draw[curve,interleavingB,
+      {Stealth[length=2mm,width=1.3mm]}-{Stealth[length=2mm,width=1.3mm]}]
+      (\bTopX,3.45) --
+      plot[variable=\k,domain=-2:0,samples=3]
+        ({(45/26)*pow(\geomA,\k)},
+         {(20/39)*pow(\geomA,-\k)})
+      -- (3.74,0.248230);
+  \end{scope}
+
+  % Draw axes after the curves so that the origin remains clean.
+  \draw[axis,->] (0,0) -- (3.98,0) node[right] {$x$};
+  \draw[axis,->] (0,0) -- (0,3.6) node[above] {$h(x)$};
+  \node[below left,inner sep=3pt] at (0,0) {$0$};
+  \node[below,inner sep=3pt] at (0.18,0) {$\cdots$};
+  \node[below,inner sep=3pt] at (3.72,0) {$\cdots$};
+
+  % Stagger just the two crowded labels nearest zero.
+  \foreach \xx/\lab/\depth in {
+    0.444444444/{a^{-1}b_1}/0.17,
+    0.666666667/{a^{-1}b_2}/0.43,
+    1/{b_1}/0.17,
+    1.5/{b_2}/0.17,
+    2.25/{ab_1}/0.17,
+    3.375/{ab_2}/0.17
+  }{
+    \draw[axis] (\xx,0.035) -- (\xx,-0.035);
+    \node[anchor=north,inner sep=0pt] at (\xx,-\depth) {$\lab$};
+  }
+  \draw[black!30,line width=.35pt]
+    (0.666666667,-0.065) -- (0.666666667,-0.37);
+
+  \foreach \xx/\yy in {
+    0.444444444/2.25,
+    0.666666667/1.5,
+    1/1,
+    1.5/0.666666667,
+    2.25/0.444444444,
+    3.375/0.296296296
+  }{
+    \filldraw[crossing] (\xx,\yy) circle[radius=1.55pt];
+  }
+
+  % A compact legend and the two mathematical features of the picture.
+  % \draw[fill=white, draw=black!25, rounded corners=3pt, line width=0.6pt] (3.00,2.80) rectangle (3.46,3.35);
+  \draw[curve,interleavingA] (3.06,3.24) -- (3.25,3.24);
+  \node[right,text=interleavingA] at (3.27,3.24) {$h_1$};
+  \draw[curve,interleavingB] (3.06,2.94) -- (3.25,2.94);
+  \node[right,text=interleavingB] at (3.27,2.94) {$h_2$};
+\end{tikzpicture}
+
+\end{document}
