@@ -17,6 +17,7 @@
 \usepackage{url}
 \usepackage{enumerate}
 \usepackage{subcaption}
+\usepackage{xspace}
 \usepackage{bm}
 \usepackage{graphicx}
 \usepackage[utf8]{inputenc} % allow utf-8 input
@@ -37,7 +38,8 @@
 
 \title{A Thesis Proposal for \\ Tight and Practical Accounting of Private Machine Learning}
 \author{Matthew Regehr}
-\date{\today}
+% \date{\today}
+\date{}
 
 \begin{document}
     \maketitle
@@ -60,7 +62,9 @@
     \input{filter}
     \input{conclusion}
 
-    \onecolumn
+    \clearpage
+    \phantomsection
+    \addcontentsline{toc}{section}{References}
     \bibliographystyle{alpha}
     \bibliography{main}
 \end{document}

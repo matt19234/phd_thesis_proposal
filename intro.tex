@@ -23,27 +23,18 @@ Exact composition, while more complex, can be computed efficiently to arbitrary 
 
 \subsection{Privacy Accounting of Subsampling by Shuffling}
 
-Another important concept is privacy amplification by subsampling~(see, e.g., \cite{BalleBG18, steinkeCompositionAmplification}).
-The general idea is to improve privacy guarantees by only using a randomly sampled subset of the full dataset as input to a mechanism. 
-In this work we consider the problem of computing tight privacy parameters for subsampled mechanisms under composition.
+\todo{rewrite}
 
+An important component of DP-SGD that requires accurate accounting is dataset subsampling step. Subsampling is well-known to offer a privacy benefit, often called privacy amplification by subsamping (see, e.g., \cite{BalleBG18, steinkeCompositionAmplification}).
 
-One of the primary motivations for studying privacy accounting of subsampled mechanisms is DP-SGD.
-%The privacy guarantees of DP-SGD come from clipping gradients in each iteration and adding Gaussian noise to each batch. 
-DP-SGD achieves privacy by clipping gradients and adding Gaussian noise to each batch. 
-As such, we can find the privacy parameters by analyzing the subsampled Gaussian mechanism under composition.
 One of the key contributions of \cite{AbadiCGMMTZ16} was the moments accountant, which gives tighter bounds for the mechanism than the generic composition theorems.
-%As such, analyzing the privacy guarantees of the subsampled Gaussian mechanism under composition is a central part of DP-SGD and one of the key contributions of \cite{abadi16deep-learning-dp} was the Moments 
 Later work improved the accountant by giving improved bounds on the R{\'e}nyi Differential Privacy guarantees of the subsampled Gaussian mechanism under both Poisson subsampling and sampling without replacement~\cite{mironov2019renyi-addremove-poisson, wang2018renyi-substitute-wor}.
 
 Even small constant factors in an $(\varepsilon,\delta)$-DP budget are important.
 First, from the definition, such constant factors manifest exponentially in the privacy guarantee.
 Furthermore, when training a model privately with DP-SGD, it has been observed that they can lead to significant differences in the downstream utility, see, e.g., Figure 1 of \cite{DeBHSB22}.
 Consequently, ``saving'' such a factor in the value of $\varepsilon$ through tighter analysis can be very valuable.
-%Computing tight $(\varepsilon, \delta)$-DP privacy parameters is crucial for DP-SGD since the accuracy of a model can be highly sensitive to the privacy budget~(see, e.g., Fig.~1 of \cite{DeBHSB22}).
 While earlier \emph{approximate} techniques for privacy accounting (e.g., moments accountant of~\cite{AbadiCGMMTZ16} and related methods) were lossy, a more recent line of work focuses on \emph{exact} computation of privacy loss by numerically estimating the privacy parameters~\cite{sommerPLD, koskela20-gaussian-variants, koskela21-one-dimensional-outputs, GopiLW21, zhu22-optimal-characteristic-functions}.
-These accountants generally look at the ``worst case'' for a single iteration for a privacy mechanism, and then use a fast Fourier transform (FFT) to compose the privacy loss over multiple iterations. 
-They often rely on an implicit assumption that the worst-case pair of datasets for a single execution of a privacy mechanism remains the worst case for a self-composition of the mechanism.
 
 Most privacy accounting techniques for DP-SGD assume a version of the algorithm that employs amplification by \emph{Poisson} subsampling.
 That is, the batch for each iteration is formed by including each point independently with sampling probability $\gamma$. 
@@ -54,9 +45,11 @@ Consequently, many works in private machine learning implement a method with the
 The hope is that small modifications of this sort would have negligible impact on the privacy analysis, justifying privacy accountants for a setting which is \emph{technically} not matching. 
 
 Concurrent work to this paper by \cite{chua2024private} compares the shuffle-and-partition technique with Poisson subsampling.
-Similarly to our results, they find that the batching method can significantly impact the privacy parameters. The main difference is that the concurrent work considers the shuffling sampling scheme, whereas we focus on sampling without replacement in comparison to Poisson subsampling. Moreover, we also consider multiple neighbouring relations and show that some, substitution in particular, are poorly understood. The concurrent work focuses on an idealized neighbouring relation (zero-one-out) for their sampling scheme.
+Similarly to our results, they find that the batching method can significantly impact the privacy parameters. The main difference is that the concurrent work considers the shuffling sampling scheme, whereas we focus on sampling without replacement in comparison to Poisson subsampling.
 
 \subsection{Privacy Accounting of Fully Adaptive Composition}
+
+\todo{rewrite}
 
 Theoretical improvements enabling new forms of composition are also necessary for practical DP usage.
 Concurrent composition \cite{vadhan2021concurrent} supports composition of DP mechanisms running over multiple rounds of parallel interactions with the user---such as the sparse vector technique \cite{dwork2009complexity}.
@@ -86,7 +79,7 @@ We study the \emph{natural filter} in which the realized privacy costs of each q
 
 \subsection{Main Research Question}
 
-
+\todo{}
 
 % We make the following important contributions towards fully understanding privacy filters:
 % \begin{itemize}

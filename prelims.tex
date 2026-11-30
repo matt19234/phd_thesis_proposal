@@ -1,9 +1,13 @@
-\section{Technical Preliminaries}
+\section{Fundamentals of Privacy Accounting}
 \label{sec:preliminaries}
 
-\todo{warn to skip}
+In this section, I present the basic theoretical principles of exact privacy accounting. These principles form an axiomatic framework of differential privacy that subsumes the classical concept of $(\eps, \delta)$-DP. Many of these principles have already been understood in prior work, though a couple of things are novel, as we will see.
 
-In our work we reason about the composition of adaptive mechanisms, which are permitted to inspect outcomes of any previously run mechanism. It is enough to define adaptivity for just two rounds of interaction as we can define more complex adaptively composed mechanisms inductively.
+Please note that it may be easier to skip this section on a first reading as it is technical and~\Cref{sec:shuffle,sec:filter} can generally be understood without it.
+
+\todo{rewrite}
+
+First, it is important and common in DP to reason about the composition of adaptive mechanisms, which are permitted to inspect outcomes of any previously run mechanism. It is enough to define adaptivity for just two rounds of interaction as we can define more complex adaptively composed mechanisms inductively.
 
 \begin{definition}
     Let $M_1 : \cD \to \cY_1$ be a mechanism and let $M_2 : \cD \times \cY_1 \to \cY_2$ be an adaptive mechanism. The adaptive composition of $M_1$ and $M_2$ is the mechanism

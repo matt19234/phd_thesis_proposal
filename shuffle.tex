@@ -1,3 +1,42 @@
 \section{Tight Privacy Accounting of Shuffling}
+\label{sec:shuffle}
 
-Before we turn to DP-SGD under shuffling, it is instructive to first consider better understood forms of subsampling. \cite{MironovTZ19}
+See~\Cref{alg:dpsgd} (pseudocode lifted from \cite{chua2024private}).
+
+\begin{algorithm}[H]
+    \caption{$\textrm{DPSGD}_\cG$~\cite{AbadiCGMMTZ16}}
+    \label{alg:dpsgd}
+    \begin{algorithmic}
+        \PARAMETERS
+        Differentiable loss $\ell : \R^d \times \cX \to \R^d$,
+        \STATE\phantom{{\bf Param}} Batch generator $\cG$,
+        initial state $w_0$,
+        \STATE\phantom{{\bf Param}} clipping norm $C$, noise scale $\sigma$.
+        \REQUIRE Dataset $\bm{x} = (x_1, \ldots, x_n)$.
+        \ENSURE Final model state $\bm{w}_T \in \R^d$.
+        \STATE $(S_1, \ldots, S_T) \gets \cG(x)$ \hfill 
+        \FOR{$t = 1, \ldots, T$}
+        \STATE $g_t \gets \frac{1}{b} \left( \sum_{x \in S_t} [\nabla_{\bm{w}} \ell(\bm{w}; x)]_C + N(0, \sigma^2 C^2 I_d) \right)$
+        \STATE $\bm{w}_t \gets \bm{w}_{t-1} - \eta_t g_t$ \hfill $\triangleright$ or any other optimizer step
+        \ENDFOR
+        \RETURN $\bm{w}_T$
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{$\textrm{ABLQ}_\cG$: Adaptive Batch Linear Queries (as formalized in \cite{chua2024private})}
+    \label{alg:ablq}
+    \begin{algorithmic}
+        \PARAMETERS Batch generator $\cG$, noise scale $\sigma$, and (adaptive) query method $\cA: (\R^d)^* \times \cX \to \bB^d$.
+        \REQUIRE Dataset $\bm{x} = (x_1, \ldots, x_n)$.
+        \ENSURE Query estimates $g_1, \ldots, g_T \in \R^d$
+        \STATE $(S_1, \ldots, S_T) \gets \cG(n)$ \hfill
+        \FOR{$t = 1, \ldots, T$}
+            \STATE $\psi_t(\cdot) := \cA(g_1, \ldots, g_{t-1}; \cdot)$
+            \STATE $g_t \gets \sum_{i \in S_t} \psi_t(x_i) + e_t$ for $e_t \sim N(0, \sigma^2 I_d)$
+        \ENDFOR
+        \RETURN $(g_1, \ldots, g_T)$
+    \end{algorithmic}
+\end{algorithm}
+
+Before we turn to DP-SGD under shuffling, it is instructive to first consider a simpler variant: Poisson subsampling \cite{MironovTZ19}. Under Poisson subsampling, a pass is made over each element of a dataset $D \in \mathcal{X}^n$ and a batch $\textrm{Poisson}_\gamma(D)$ is formed that includes each element $x \in D$ independently with probability $\gamma \in [0, 1]$. A single iteration of DP-SGD
