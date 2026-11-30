@@ -1,6 +1,16 @@
 \section{Tight Privacy Accounting of Shuffling}
 \label{sec:shuffle}
 
+\subsection{Analyzing the Privacy Loss of DP-SGD}
+
+describe dp-sgd
+directly analyzing this is difficult to significant internal state
+a major simplification is to analyze a variant that reveals more information, i.e. all iterates
+it is important to ask whether this leads to overestimate of privacy loss
+\cite{feldman2018privacy} says amp by iteration under convexity => final iterate much more private than trajectory
+\cite{muthu2024s} says no amp by iteration in non-convex setting (for specific constructed losses as well as empirically) => final iterate equally private as trajectory
+introduce ablq
+
 See~\Cref{alg:dpsgd} (pseudocode lifted from \cite{chua2024private}).
 
 \begin{algorithm}[H]
@@ -39,6 +49,55 @@ See~\Cref{alg:dpsgd} (pseudocode lifted from \cite{chua2024private}).
     \end{algorithmic}
 \end{algorithm}
 
+\subsection{Analysis of Poisson Subsampling}
+
 Before we turn to DP-SGD under shuffling, it is instructive to first consider a simpler variant: Poisson subsampling \cite{MironovTZ19}.
 Under Poisson subsampling, a pass is made over each element of a dataset $D \in \mathcal{X}^n$ and a batch $\textrm{Poisson}_\gamma(D)$ is formed that includes each element $x \in D$ independently with probability $\gamma \in [0, 1]$.
-A single iteration of DP-SGD
+
+\subsection{Analysis of Shuffling}
+
+define shuffling sampler
+
+mention history of analyzing it
+- \cite{balle2019privacy}: blanket
+- \cite{erlingsson2019amplification}: reduce the analysis of shuffling to swapping the differing record with a uniformly random record.
+- \cite{feldman2022hiding, feldman2023stronger}: use new clones idea
+These approaches give essentially the best known bounds for lossy/scalar forms of privacy
+
+PLD-based exact accounting of shuffling still unknown
+it is common practice to perform shuffling during learning while carrying out accounting based on Poisson subsampling \cite{google23dpfy-ml}.
+prior work shows these practices can lead to significant underestimation of privacy loss \cite{chua2024private, lebeda2025avoiding}
+
+\cite{chua2024private} (Conjecture 3.2) offers a conjecture, which is that, for any adaptive queries $\cA$, we have that
+\[
+    \pld(\textrm{ABLQ}_{\textrm{shuffle}}) \preceq \pld(P \parallel Q)
+\]
+where
+\[
+    P := \sum_{t = 1}^T \frac{1}{T} N(2e_t, \sigma^2 I_T) \quad\quad
+    Q := \sum_{t = 1}^T \frac{1}{T} N(e_t, \sigma^2 I_T)
+\]
+
+I and co-author Ethan Leeman have partial result for exact accounting of shuffling:
+assume batch size one, zero-one-out adjacency, and homegenous analyst, i.e. $D = (x_1, \dots, x_n)$ and $D' = (x_1, \dots, \bot)$ where $\cA(\cdot, x_i) = \cA(\cdot, x_j)$ for $1 \leq i < j < n$.
+
+In this case, there exists a homogeneous $d$-dimensional query structure $\cA$ so that $H_\alpha(\textrm{ABLQ}_{\textrm{shuffle}}) = \frac{1}{T} V_T(0)$ where
+\[
+    V_{t + 1}(z) = \sup_{u \in S_{d - 1}} \bE_{Y \sim N(\bm{1}, \sigma^2 I_d)}[V_t(z + G(u, Y))] \quad\quad
+    V_0(z) := (z)_+
+\]
+and
+\[
+    G(u, y) := \exp(\sigma^{-2} \langle u - \bm{1}, y \rangle) - \alpha \exp(\sigma^{-2} \langle -\bm{1}, y \rangle).
+\]
+
+we get a counterexample to the conjecture already
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\linewidth]{shuffle_conj_counterexample.pdf}
+    \caption{Privacy Curves $\delta(\eps)$ for neighbouring pairs of $P,Q$ and against an adaptive analyst. The left graph are the privacy curves. Ihe right graph is the same plot $\delta(P \parallel Q)$ subtracted away. Credit for plot to Ethan Leeman.}
+    \label{fig:shuffle_conj_counterexample}
+\end{figure}
+
+next steps is to determine whether or not homogeneous analyst is truly worst-case.
+aiming to finish research by end of Winter 2027.
