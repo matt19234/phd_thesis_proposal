@@ -1,5 +1,5 @@
 \section{Fundamentals of Privacy Accounting}
-\label{sec:preliminaries}
+\label{sec:prelims}
 
 In this section, I present the basic theoretical principles of exact privacy accounting.
 These principles form an axiomatic framework of differential privacy that subsumes the classical concept of $(\eps, \delta)$-DP.
@@ -12,10 +12,13 @@ Please note that it may be easier to skip this section on a first reading as it 
 Differential privacy is the study of randomized algorithms (called mechanisms) $M : \cD \to \cY$ where $\cD$ denotes a space of datasets containing sensitive information.
 Differential privacy requires that an adversary should not gain much statistical advantage for inferring whether the mechanism was run on dataset $D_1 \in \cD$ or a second dataset $D_2 \in \cD$, when the datasets are close to each other in some sense.
 That is, the distributions of $M(D_1)$ and $M(D_2)$ should be difficult to distinguish from one another in the hypothesis testing sense, and this should hold uniformly for any close datasets.
-The measure of closeness for datasets is determined by a neighbouring relation.
-% In fact, our conclusions hold for an arbitrary pair of datasets.
-For simplicity, we fix throughout a single pair of worst-case datasets $(D_1, D_2) \in \cD \times \cD$ and view the privacy characteristics of a mechanism $M$ in terms of the hypothesis testing problem $M(D_1)$ vs.
-$M(D_2)$.
+The measure of closeness for datasets is determined by a neighbouring relation $\sim$.
+For example, we say that $D_1 \sim D_2$ in the removal neighbourhood if $D_2 \in \cX^*$ can be obtained from $D_1 \in \cX^*$ by deleting a record.
+Likewise, $D_1 \sim D_2$ in the add neighbourhood if the reverse is true.
+% We say that $D_1 \sim D_2$ in the zero-one-out neighbourhood if $D_2$ is obtained from $D_1$ by replacing a single record with a special record $\bot$.
+To avoid unnecessary complication, we will mostly suppress discussion of the neighbouring relation details from this proposal.
+For simplicity, we write throughout $(D_1, D_2) \in \cD \times \cD$ for a pair of worst-case datasets that neighbour in the context-appropriate sense.
+We will view the privacy characteristics of a mechanism $M$ in terms of the hypothesis testing problem $M(D_1)$ vs. $M(D_2)$.
 
 Now, it is important and common in DP to reason about the composition of adaptive mechanisms, which are permitted to inspect outcomes of any previously run mechanism.
 It is enough to define adaptivity for just two rounds of interaction as we can define more complex adaptively composed mechanisms inductively.
@@ -203,7 +206,7 @@ We show that there is a natural link between these representations via inversion
 For a tradeoff function $\tau$ of a testing problem $(P, Q)$, we write $\tau^{-1}(\beta) := \inf\{\alpha \in [0, 1] : \tau(\alpha) \leq \beta\}$ for its inverse, namely the tradeoff curve for the testing problem $(Q, P)$.
 For a convex function $g$, we denote its convex conjugate by $g^*(y) := \sup_{x \in \mathbb{R}} xy - g(x)$.
 Note that we can extend tradeoff functions to the real-line by setting them to $\infty$ outside their support $[0, 1]$.
-Note that a special case of the following formula appears in \cite{DongRS19} (Prop 2.12) for symmetric tradeoff functions but this generalization is new to the best of our knowledge.
+Note that a special case of the following formula appears in \cite{DongRS19} (Prop 2.12) for symmetric tradeoff functions but this generalization is new to the best of my knowledge.
 It also appears independently as Lemma 10 in \cite{glasserman2026privacy}.
 
 \begin{proposition}
@@ -216,7 +219,7 @@ It also appears independently as Lemma 10 in \cite{glasserman2026privacy}.
 \end{proposition}
 
 It follows as a natural consequence that the Blackwell order on pairs, the ordering induced by
-the tradeoff function, as well as the hockey-stick induced ordering are all equivalent.
+the tradeoff function, as well as the hockey-stick induced ordering are all equivalent. To the best of my knowledge this result is not written down anywhere, though I suspect others in the community are aware of it.
 
 \begin{proposition}
     \label{prop:f-hs-equivalence}
@@ -247,4 +250,4 @@ Part (ii) follows from noticing that all of the properties of tradeoff curves (s
 Notice that it may be the case that $\sup{\cL} = \infty$.
 Also notice that we may construct infima of privacy losses in an analogous manner, namely by taking lower convex envelopes of hockey-stick curves or by taking pointwise suprema of tradeoff curves.
 We will not require infima for our work but we do rely on the supremum extensively in order to reason about natural privacy filters.
-As far as we are aware, the completeness property of PLDs has not actually been documented in the literature.
+As far as I am aware, the completeness property of PLDs has not been documented in the literature.

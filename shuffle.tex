@@ -3,7 +3,10 @@
 
 \subsection{Analyzing the Privacy Loss of DP-SGD}
 
-We begin by formalizing the DP-SGD family of algorithms and setting up the basic principles for its privacy analysis. \Cref{alg:dpsgd} show the general structure of DP-SGD under a generic subsampling mechanism $\cG$ \cite{chua2024private}. Note that, for a vector $g \in \bR^d$, we write $[g]_C := \textrm{proj}_{C\bB_d}(g)$ for the vector with the same direction but with magnitude clipped to at most $C$. That is, DP-SGD operates by sampling batches, forming the average clipped gradient for each batch, and applying a noisy SGD update where the noise scales with the clipping radius $C$ and a variable \textit{noise multiplier} $\sigma$.
+We begin by formalizing the DP-SGD family of algorithms and setting up the basic principles for its privacy analysis.
+\Cref{alg:dpsgd} show the general structure of DP-SGD under a generic subsampling mechanism $\cG$ \cite{chua2024private}.
+Note that, for a vector $g \in \bR^d$, we write $[g]_C := \textrm{proj}_{C\bB_d}(g)$ for the vector with the same direction but with magnitude clipped to at most $C$.
+That is, DP-SGD operates by sampling batches, forming the average clipped gradient for each batch, and applying a noisy SGD update where the noise scales with the clipping radius $C$ and a variable \textit{noise multiplier} $\sigma$.
 
 \begin{algorithm}[htbp]
 % \begin{algorithm}[H]
@@ -12,12 +15,11 @@ We begin by formalizing the DP-SGD family of algorithms and setting up the basic
     \begin{algorithmic}
         \PARAMETERS
         Differentiable loss $\ell : \R^d \times \cX \to \R^d$,
-        \STATE\phantom{{\bf Param}} Batch generator $\cG$,
-        initial state $w_0$,
-        \STATE\phantom{{\bf Param}} clipping norm $C$, noise scale $\sigma$.
+        \STATE\phantom{{\bf Param}} Batch generator $\cG$, expected batch size $b$,
+        \STATE\phantom{{\bf Param}} initial state $w_0$, clipping norm $C$, noise scale $\sigma$.
         \REQUIRE Dataset $\bm{x} = (x_1, \ldots, x_n)$.
         \ENSURE Final model state $\bm{w}_T \in \R^d$.
-        \STATE $(S_1, \ldots, S_T) \gets \cG(x)$ \hfill 
+        \STATE $(S_1, \ldots, S_T) \gets \cG(\bm{x})$ \hfill 
         \FOR{$t = 1, \ldots, T$}
         \STATE $g_t \gets \frac{1}{b} \left( \sum_{x \in S_t} [\nabla_{\bm{w}} \ell(\bm{w}; x)]_C + N(0, \sigma^2 C^2 I_d) \right)$
         \STATE $\bm{w}_t \gets \bm{w}_{t-1} - \eta_t g_t$ \hfill $\triangleright$ or any other optimizer step
@@ -38,12 +40,16 @@ There, \cite{muthu2024s} show theoretically by a constructed loss that $w_T$ may
 The authors offer empirical evidence that this remains the case for real-world non-convex losses.
 For this reason, we will follow the convention in the literature of analyzing the entire DP-SGD trajectory.
 
-Another related difficulty of analyzing DP-SGD is that its privacy cost may depend significantly on the particular loss landscape and gradient structure of the data. The literature convention is to replace the unpredictable gradient calls $\nabla_{\bm{w}} \ell(\bm{w}; x)$ with a generic adaptive query $\cA(h; x)$ that may inspect the entire prior trajectory $h$. Combining the query abstraction $\cA$ with the releast of all iterates leads to~\Cref{alg:ablq} \cite{chua2024private}. Critically, because $w_T$ is at least as private as $(w_1, \dots, w_T)$ and because we can always write the gradients as an adaptive query $\cA$, we have that
+Another related difficulty of analyzing DP-SGD is that its privacy cost may depend significantly on the particular loss landscape and gradient structure of the data.
+The literature convention is to replace the unpredictable gradient calls $\nabla_{\bm{w}} \ell(\bm{w}; x)$ with a generic adaptive query $\cA(h; x)$ that may inspect the entire prior trajectory $h$.
+Combining the query abstraction $\cA$ with the release of all iterates leads to~\Cref{alg:ablq} \cite{chua2024private}.
+Critically, $w_T$ is at least as private as $(w_1, \dots, w_T)$, which can be recovered the average gradients for each batch expressed an adaptive query $\cA$.
+As a result,
 \[
     \pld(\textrm{DP-SGD}_\cG) \preceq \sup_\cA \pld(\textrm{ABLQ}_{\cA,\cG}).
 \]
 Furthermore, for special cases of loss functions (as in \cite{muthu2024s}), this is tight.
-Therefore, a loss-agnostic privacy accounting of DP-SGD must be carried out by tightly bounding the privacy loss of $\pld(\textrm{ABLQ}_{\cA,\cG})$ under adversarial queries $\cA$.
+Therefore, a loss and data-agnostic privacy accounting of DP-SGD must be carried out by tightly bounding the privacy loss of $\pld(\textrm{ABLQ}_{\cA,\cG})$ under adversarial queries $\cA$.
 
 \begin{algorithm}[htbp]
 % \begin{algorithm}[H]
@@ -53,67 +59,125 @@ Therefore, a loss-agnostic privacy accounting of DP-SGD must be carried out by t
         \PARAMETERS Batch generator $\cG$, noise scale $\sigma$, and (adaptive) query method $\cA: (\R^d)^* \times \cX \to \bB^d$.
         \REQUIRE Dataset $\bm{x} = (x_1, \ldots, x_n)$.
         \ENSURE Query estimates $g_1, \ldots, g_T \in \R^d$
-        \STATE $(S_1, \ldots, S_T) \gets \cG(n)$ \hfill
+        \STATE $(S_1, \ldots, S_T) \gets \cG(\bm{x})$ \hfill
         \FOR{$t = 1, \ldots, T$}
-            \STATE $\psi_t(\cdot) := \cA(g_1, \ldots, g_{t-1}; \cdot)$
-            \STATE $g_t \gets \sum_{i \in S_t} \psi_t(x_i) + e_t$ for $e_t \sim N(0, \sigma^2 I_d)$
+            \STATE $g_t \gets \sum_{x \in S_t} \cA(g_1, \ldots, g_{t-1}; x) + N(0, \sigma^2 I_d)$
         \ENDFOR
         \RETURN $(g_1, \ldots, g_T)$
     \end{algorithmic}
 \end{algorithm}
 
 It is an open and interesting direction for future work to develop a fine-grained privacy analysis of $\pld(\textrm{DP-SGD}_\cG)$ directly.
-However, as the privacy cost of $\sup_\cA \pld(\textrm{ABLQ}_{\cA,\cG})$ is already challenging to analyze and not fully understood, the focus of this thesis proposal is to close this gap first.
+However, the privacy cost of $\sup_\cA \pld(\textrm{ABLQ}_{\cA,\cG})$ is already challenging to analyze and not fully understood for practical choices of subsampling $\cG$.
+The focus of this thesis proposal is to close this gap first.
 
-\subsection{Analysis of Poisson Subsampling}
+\subsection{Warmup: Analysis of Poisson Subsampling}
 
 Before we turn to DP-SGD under shuffling, it is instructive to first consider a simpler variant: Poisson subsampling \cite{MironovTZ19}.
-Under Poisson subsampling, a pass is made over each element of a dataset $D \in \mathcal{X}^n$ and a batch $\textrm{Poisson}_\gamma(D)$ is formed that includes each element $x \in D$ independently with probability $\gamma \in [0, 1]$.
+Under Poisson subsampling, a pass is made over each element of a dataset $\bm{x} = (x_1, \dots, x_n) \in \mathcal{X}^n$ and a batch $\textrm{Poisson}_\gamma(\bm{x})$ is formed that includes each element $x_i$ independently with probability $\gamma \in [0, 1]$.
+We denote by $\textrm{Poisson}_\gamma^T$ the process that forms $T$ independent batches by Poisson subsampling.
+
+Poisson subsampling has been long understood under scalar forms of privacy \cite{AbadiCGMMTZ16,MironovTZ19} as well as under exact (PLD-based) privacy.
+Indeed, it follows immediately from the general-purpose Poisson subsampling results of \cite{zhu22-optimal-characteristic-functions} that, under the remove neighbouring relation,
+\[
+    \sup_\cA \pld(\textrm{ABLQ}_{\cA,\textrm{Poisson}_\gamma}) = \pld(\gamma N(1, \sigma^2) + (1 - \gamma) N(0, \sigma^2) \parallel N(0, \sigma^2)).
+\]
+That is, the privacy of a single iteration of Poisson subsampled DP-SGD can be understood as the statistical task of distinguishing the mixture $\gamma N(1, \sigma^2) + (1 - \gamma) N(0, \sigma^2)$ from the pure distribution $N(0, \sigma^2)$.
+This task becomes uniformly easier (and thus the privacy leakage increases) as $\gamma \to 1$, at which point no privacy amplification by subsampling occurs.
+Conversely, as $\gamma \to 0$, the statistical distinction vanishes and perfect privacy is achieved.
+
+By existing adaptive composition results (see~\Cref{sec:prelims}), this leads directly to an understanding of Poisson subsampled DP-SGD over many ($T$) iterations:
+\[
+    \sup_\cA \pld(\textrm{ABLQ}_{\cA,\textrm{Poisson}_\gamma^T}) = \pld(\gamma N(1, \sigma^2) + (1 - \gamma) N(0, \sigma^2) \parallel N(0, \sigma^2))^{\oplus T}
+\]
+where $P^{\oplus T}$ denotes $T$-fold self-convolution.
 
 \subsection{Analysis of Shuffling}
 
-define shuffling sampler
+While the preceding accounting of Poisson subsampled DP-SGD is very simple and easy to implement, Poisson subsampling is not widely deployed for private ML at scale \cite{chua2024scalable}.
+This is for essentially two reasons: first Poisson subsampling leads to variable-sized batches, which is not compatible with a large amount of machine learning infrastructure developed for fixed-size batches; and, secondly, forming even a single small Poisson subsampled batch requires a pass over the entire dataset, which is impractical for massive datasets.
 
-mention history of analyzing it
-- \cite{balle2019privacy}: blanket
-- \cite{erlingsson2019amplification}: reduce the analysis of shuffling to swapping the differing record with a uniformly random record.
-- \cite{feldman2022hiding, feldman2023stronger}: use new clones idea
-These approaches give essentially the best known bounds for lossy/scalar forms of privacy
+These practicality concerns motivated the introduction of balls-into-bins subsampling, also known as random allocation \cite{chua2024balls,shenfeld2026privacy}.
+Like for Poisson subsampling, DP-SGD under random allocation enjoys a straightforward and tight privacy accounting.
+Unfortunately, random allocation still suffers from practicality issues at scale including variable-sized batches and incompatibility with existing processes.
 
-PLD-based exact accounting of shuffling still unknown
-it is common practice to perform shuffling during learning while carrying out accounting based on Poisson subsampling \cite{google23dpfy-ml}.
-prior work shows these practices can lead to significant underestimation of privacy loss \cite{chua2024private, lebeda2025avoiding}
-
-\cite{chua2024private} (Conjecture 3.2) offers a conjecture, which is that, for any adaptive queries $\cA$, we have that
+For these reasons, a much more widely supported and deployed form of subsampling for DP-SGD is shuffling.
+The shuffling subsampler
 \[
-    \pld(\textrm{ABLQ}_{\textrm{shuffle}}) \preceq \pld(P \parallel Q)
+    \textrm{shuffle}_b(x_1, \dots, x_n) :=
+    \begin{pmatrix}
+        (x_{\pi(1)}, \dots, x_{\pi(b)}) \\
+        \vdots \\
+        (x_{\pi(n - b + 1)}, \dots, x_{\pi(n)})
+    \end{pmatrix}
+    \quad\quad
+    \pi \sim \textrm{Unif}(\textrm{perm}(\{1, \dots, n\}))
 \]
-where
-\[
-    P := \sum_{t = 1}^T \frac{1}{T} N(2e_t, \sigma^2 I_T) \quad\quad
-    Q := \sum_{t = 1}^T \frac{1}{T} N(e_t, \sigma^2 I_T)
-\]
+shuffles the entire dataset uniformly at random and divides it into $b$-sized batches ($b \mid n$).
+While there is an existing line of work on the privacy characteristics of shuffling generally and for DP-SGD \cite{balle2019privacy, erlingsson2019amplification, feldman2022hiding, feldman2023stronger}, these works focus on lossy scalar forms of privacy such as $(\eps, \delta)$)-DP and R\'enyi DP.
+% mention history of analyzing it
+% - \cite{balle2019privacy}: blanket
+% - \cite{erlingsson2019amplification}: reduce the analysis of shuffling to swapping the differing record with a uniformly random record.
+% - \cite{feldman2022hiding, feldman2023stronger}: use new clones idea
+% These approaches give essentially the best known bounds for lossy/scalar forms of privacy
 
-I and co-author Ethan Leeman have partial result for exact accounting of shuffling:
-assume batch size one, zero-one-out adjacency, and homegenous analyst, i.e. $D = (x_1, \dots, x_n)$ and $D' = (x_1, \dots, \bot)$ where $\cA(\cdot, x_i) = \cA(\cdot, x_j)$ for $1 \leq i < j < n$.
+An exact PLD-based accounting of shuffling is currently unknown.
+Consequently, it has been common practice to perform shuffling during learning while carrying out accounting based on a more well-understood subsampling such as Poisson \cite{google23dpfy-ml}.
+Unfortunately, prior work (including my own) shows these practices can lead to significant underestimation of privacy loss \cite{chua2024private, lebeda2025avoiding}.
+In order to obtain maximum utility of shuffled DP-SGD and to understood more fully the privacy of shuffling, I propose to develop an exact PLD-based accounting of DP-SGD under shuffling.
 
-In this case, there exists a homogeneous $d$-dimensional query structure $\cA$ so that $H_\alpha(\textrm{ABLQ}_{\textrm{shuffle}}) = \frac{1}{T} V_T(0)$ where
-\[
-    V_{t + 1}(z) = \sup_{u \in S_{d - 1}} \bE_{Y \sim N(\bm{1}, \sigma^2 I_d)}[V_t(z + G(u, Y))] \quad\quad
-    V_0(z) := (z)_+
-\]
-and
-\[
-    G(u, y) := \exp(\sigma^{-2} \langle u - \bm{1}, y \rangle) - \alpha \exp(\sigma^{-2} \langle -\bm{1}, y \rangle).
-\]
+As a starting point, Conjecture 3.2 of \cite{chua2024private} offers a claim that the PLD privacy cost of shuffled DP-SGD is bounded as follows.
+For analysis of shuffling, it is convenient to consider the zero-one-out adjacency, which asserts that $D_1 \sim D_2$ if $D_2$ is obtained from $D_1$ by replacing a single record with a special empty record $\bot$ so that $\cA(\cdot; \bot) = \bm{0}$ \cite{chua2024private}.
 
-we get a counterexample to the conjecture already
+\begin{conjecture}
+    \label{conj:shuffle}
+    For any $b$ dividing $n$, we have
+    \[
+        \pld(\textrm{ABLQ}_{\cA,\textrm{shuffle}_b}) = \pld(P \parallel Q)
+    \]
+    where $T = n/b$ and
+    \[
+        P := \sum_{t = 1}^T \frac{1}{T} N(2e_t, \sigma^2 I_T) \quad\quad
+        Q := \sum_{t = 1}^T \frac{1}{T} N(e_t, \sigma^2 I_T).
+    \]
+\end{conjecture}
+
+I and my collaborator Ethan Leeman have made significant progress by showing an exact accounting for \textit{homogeneous} queries that treat non-canary elements of the dataset identically.
+That is, given a zero-one-out adjacent pair $(x_1, \dots, x_{n-1}, x_n)$ and $(x_1, \dots, x_{n-1}, \bot)$, we say that the queries specified by $\cA$ are homogenous if $\cA(\cdot; x_i) = \cA(\cdot; x_j)$ for $1 \leq i < j < n$.
+In unpublished and preliminary work, we have proved the following result, showing that the privacy cost of shuffled DP-SGD (batch size $1$) under homogeneous queries is determined by dynamic programming.
+% we are coauthors from \cite{regehr2026privacy}
+
+\begin{theorem}
+    The worst-case hockey-stick curve of $\textrm{ABLQ}_{\cA,\textrm{shuffle}_1}$ for homogenous queries is
+    \[
+        \sup_{\cA \text{ homogeneous}} H_\alpha(\textrm{ABLQ}_{\cA,\textrm{shuffle}_1}) = \frac{1}{T} V_T(0)
+    \]
+    where
+    \[
+        V_{t + 1}(z) = \sup_{u \in S_{d - 1}} \bE_{Y \sim N(\bm{1}, \sigma^2 I_d)}[V_t(z + G(u, Y))] \quad\quad
+        V_0(z) := (z)_+
+    \]
+    and
+    \[
+        G(u, y) := \exp(\sigma^{-2} \langle u - \bm{1}, y \rangle) - \alpha \exp(\sigma^{-2} \langle -\bm{1}, y \rangle).
+    \]
+\end{theorem}
+
+To prove this, the main idea is to show that an adversarial homogenous query $\cA(g_1, \dots, g_t; x)$ may compress the history $g_1, \dots, g_t$ into a small Markov state, which we call $z$ here.
+This Markov state essentially measures a proxy for the total privacy loss realized so far.
+A each step, a corresponding $u$ on the surface of the unit ball is selected as the query outcome maximizing overall privacy loss.
+
+Now, recall from~\Cref{sec:prelims} that we can recover the PLD exactly from the hockey-stick curve, so this is an exact privacy characterization.
+In any case, with appropriate discretization and numerical integration, this dynamic programming solution is computable to arbitrary precision.
+In particular, \Cref{fig:shuffle_conj_counterexample} shows that~\Cref{conj:shuffle} (Conjecture 3.2 of \cite{chua2024private}) is unfortunately false.
+The failure of the conjecture is not too large in low dimenions and for small numbers of iterations, though it is likely this gap grows large for many iterations.
+
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.8\linewidth]{plots/shuffle_conj_counterexample.pdf}
-    \caption{Privacy Curves $\delta(\eps)$ for neighbouring pairs of $P,Q$ and against an adaptive analyst. The left graph are the privacy curves. Ihe right graph is the same plot $\delta(P \parallel Q)$ subtracted away. Credit for plot to Ethan Leeman.}
+    \caption{Privacy Curves $\delta(\eps)$ for neighbouring pairs of $P,Q$ from~\Cref{conj:shuffle} against an adaptive adversary in $d=2$ dimensions for $T=2$ iterations. The left graph are the privacy curves. Ihe right graph is the same plot $\delta(P \parallel Q)$ subtracted away. Credit for plot to Ethan Leeman.}
     \label{fig:shuffle_conj_counterexample}
 \end{figure}
 
-next steps is to determine whether or not homogeneous analyst is truly worst-case.
-aiming to finish research by end of Winter 2027.
+The next step is to determine whether homogeneous queries are those maximizing the privacy loss, in which case we will achieve an exact numerically estimable accounting of shuffled DP-SGD.
+The current goal is to complete this work by end of Winter 2027.
