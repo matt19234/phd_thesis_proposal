@@ -3,18 +3,11 @@
 
 \subsection{Analyzing the Privacy Loss of DP-SGD}
 
-describe dp-sgd
-directly analyzing this is difficult to significant internal state
-a major simplification is to analyze a variant that reveals more information, i.e. all iterates
-it is important to ask whether this leads to overestimate of privacy loss
-\cite{feldman2018privacy} says amp by iteration under convexity => final iterate much more private than trajectory
-\cite{muthu2024s} says no amp by iteration in non-convex setting (for specific constructed losses as well as empirically) => final iterate equally private as trajectory
-introduce ablq
+We begin by formalizing the DP-SGD family of algorithms and setting up the basic principles for its privacy analysis. \Cref{alg:dpsgd} show the general structure of DP-SGD under a generic subsampling mechanism $\cG$ \cite{chua2024private}. Note that, for a vector $g \in \bR^d$, we write $[g]_C := \textrm{proj}_{C\bB_d}(g)$ for the vector with the same direction but with magnitude clipped to at most $C$. That is, DP-SGD operates by sampling batches, forming the average clipped gradient for each batch, and applying a noisy SGD update where the noise scales with the clipping radius $C$ and a variable \textit{noise multiplier} $\sigma$.
 
-See~\Cref{alg:dpsgd} (pseudocode lifted from \cite{chua2024private}).
-
-\begin{algorithm}[H]
-    \caption{$\textrm{DPSGD}_\cG$~\cite{AbadiCGMMTZ16}}
+\begin{algorithm}[htbp]
+% \begin{algorithm}[H]
+    \caption{$\textrm{DP-SGD}_\cG$~\cite{AbadiCGMMTZ16}}
     \label{alg:dpsgd}
     \begin{algorithmic}
         \PARAMETERS
@@ -33,8 +26,28 @@ See~\Cref{alg:dpsgd} (pseudocode lifted from \cite{chua2024private}).
     \end{algorithmic}
 \end{algorithm}
 
-\begin{algorithm}[H]
-    \caption{$\textrm{ABLQ}_\cG$: Adaptive Batch Linear Queries (as formalized in \cite{chua2024private})}
+Analyzing the privacy characteristics of every instance of~\Cref{alg:dpsgd} separately is difficult because the final released iterate $w_T$ depends on all previous iterates $w_1, \dots, w_{T-1}$.
+It is in general difficult to predict the privacy costs of a process involving hidden state, whereas it is much easier to understand the privacy cost of a composed interaction.
+For this reason, a very typical simplification is to instead analyze the privacy characteristics of the entire trajectory $(w_1, \dots, w_T)$, which is no less privacy than $w_T$ alone.
+Under normal circumstances, iterated private interaction with a dataset gradually leaks more information over time, so it may be reasonable to assume that $w_T$ contains essentially as much private information as $(w_1, \dots, w_T)$.
+Paradoxically, however, \cite{feldman2018privacy} demonstrate that, at least in the convex setting, a phenomenon of \textit{privacy amplification by iteration} occurs.
+More generally, when a private interaction is governed by a contractive operator, the iterates $w_1, w_2, \dots$ may become more private over time.
+As a consequence, in convex or contractive settings, analyzing $(w_1, \dots, w_T)$ as a proxy for $w_T$ may lead to dramatic inflation of the privacy cost.
+On the other hand, private learning is most interesting in the general non-convex setting.
+There, \cite{muthu2024s} show theoretically by a constructed loss that $w_T$ may be equally as private as $(w_1, \dots, w_T)$, meaning that privacy amplification by iteration fails to occur.
+The authors offer empirical evidence that this remains the case for real-world non-convex losses.
+For this reason, we will follow the convention in the literature of analyzing the entire DP-SGD trajectory.
+
+Another related difficulty of analyzing DP-SGD is that its privacy cost may depend significantly on the particular loss landscape and gradient structure of the data. The literature convention is to replace the unpredictable gradient calls $\nabla_{\bm{w}} \ell(\bm{w}; x)$ with a generic adaptive query $\cA(h; x)$ that may inspect the entire prior trajectory $h$. Combining the query abstraction $\cA$ with the releast of all iterates leads to~\Cref{alg:ablq} \cite{chua2024private}. Critically, because $w_T$ is at least as private as $(w_1, \dots, w_T)$ and because we can always write the gradients as an adaptive query $\cA$, we have that
+\[
+    \pld(\textrm{DP-SGD}_\cG) \preceq \sup_\cA \pld(\textrm{ABLQ}_{\cA,\cG}).
+\]
+Furthermore, for special cases of loss functions (as in \cite{muthu2024s}), this is tight.
+Therefore, a loss-agnostic privacy accounting of DP-SGD must be carried out by tightly bounding the privacy loss of $\pld(\textrm{ABLQ}_{\cA,\cG})$ under adversarial queries $\cA$.
+
+\begin{algorithm}[htbp]
+% \begin{algorithm}[H]
+    \caption{$\textrm{ABLQ}_{\cA,\cG}$: Adaptive Batch Linear Queries (as formalized in \cite{chua2024private})}
     \label{alg:ablq}
     \begin{algorithmic}
         \PARAMETERS Batch generator $\cG$, noise scale $\sigma$, and (adaptive) query method $\cA: (\R^d)^* \times \cX \to \bB^d$.
@@ -48,6 +61,9 @@ See~\Cref{alg:dpsgd} (pseudocode lifted from \cite{chua2024private}).
         \RETURN $(g_1, \ldots, g_T)$
     \end{algorithmic}
 \end{algorithm}
+
+It is an open and interesting direction for future work to develop a fine-grained privacy analysis of $\pld(\textrm{DP-SGD}_\cG)$ directly.
+However, as the privacy cost of $\sup_\cA \pld(\textrm{ABLQ}_{\cA,\cG})$ is already challenging to analyze and not fully understood, the focus of this thesis proposal is to close this gap first.
 
 \subsection{Analysis of Poisson Subsampling}
 

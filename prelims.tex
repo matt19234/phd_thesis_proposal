@@ -9,7 +9,15 @@ Please note that it may be easier to skip this section on a first reading as it 
 
 \todo{rewrite}
 
-First, it is important and common in DP to reason about the composition of adaptive mechanisms, which are permitted to inspect outcomes of any previously run mechanism.
+Differential privacy is the study of randomized algorithms (called mechanisms) $M : \cD \to \cY$ where $\cD$ denotes a space of datasets containing sensitive information.
+Differential privacy requires that an adversary should not gain much statistical advantage for inferring whether the mechanism was run on dataset $D_1 \in \cD$ or a second dataset $D_2 \in \cD$, when the datasets are close to each other in some sense.
+That is, the distributions of $M(D_1)$ and $M(D_2)$ should be difficult to distinguish from one another in the hypothesis testing sense, and this should hold uniformly for any close datasets.
+The measure of closeness for datasets is determined by a neighbouring relation.
+% In fact, our conclusions hold for an arbitrary pair of datasets.
+For simplicity, we fix throughout a single pair of worst-case datasets $(D_1, D_2) \in \cD \times \cD$ and view the privacy characteristics of a mechanism $M$ in terms of the hypothesis testing problem $M(D_1)$ vs.
+$M(D_2)$.
+
+Now, it is important and common in DP to reason about the composition of adaptive mechanisms, which are permitted to inspect outcomes of any previously run mechanism.
 It is enough to define adaptivity for just two rounds of interaction as we can define more complex adaptively composed mechanisms inductively.
 
 \begin{definition}
