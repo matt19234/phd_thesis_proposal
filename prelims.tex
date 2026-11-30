@@ -115,7 +115,6 @@ We also define a few important classes of PLDs that will feature later in our di
 \end{definition}
 
 All three forms of privacy offer simple composition guarantees: For pure DP, $R_{\eps_1} \oplus R_{\eps_2} \preceq R_{\eps_1 + \eps_2}$ \cite{dwork2006calibrating}, for GDP $G_{\mu_1} \oplus G_{\mu_2} = G_{\sqrt{\mu_1^2 + \mu_2^2}}$ \cite{DongRS19}, and given $L_1$ satisfying $(\alpha, \rho_1)$-RDP and $L_2$ satisfying $(\alpha, \rho_2)$-RDP, $L_1 \oplus L_2$ satisfies $(\alpha, \rho_1 + \rho_2)$-RDP \cite{mironov2017renyi}.
-More discussion of symmetry can be found in \Cref{app:symmetry}.
 
 Closely related to the PLD is the hockey-stick curve: a convex reparameterization of the privacy profile, which is in turn a generalization of $(\eps, \delta)$-DP.
 
@@ -136,7 +135,6 @@ In general, hockey-stick curves are characterized by a few simple conditions.
 \end{proposition}
 
 Hockey-stick curves are also closely related to PLDs and can be fully recovered from the PLD via the following formula.
-The proof is in \Cref{app:prelim_proofs}.
 Note that we denote $(t)_+ := \max\{t, 0\}$.
 
 \begin{proposition}
@@ -151,7 +149,6 @@ Note that we denote $(t)_+ := \max\{t, 0\}$.
 
 For convenience, we will sometimes write $h_L$ to denote the unique hockey-stick curve associated to a PLD $L$, namely $h_L(x) := \E_{Z \sim L}[(1 - xe^{-Z})_+]$.
 Moreover, like PLDs, hockey-stick curves also capture adaptive composition in a natural way.
-The proof is also in \Cref{app:prelim_proofs}.
 
 \begin{proposition}
     \label{prop:hockey_stick_composition}
@@ -180,7 +177,18 @@ In general, we can characterize valid tradeoff curves as follows.
     A curve $\tau : [0, 1] \to [0, 1]$ is the tradeoff curve for some $(P, Q)$ iff $\tau$ is continuous, convex, decreasing, and $\tau(\alpha) \leq 1 - \alpha$ for all $\alpha \in [0, 1]$.
 \end{proposition}
 
-As with hockey-stick curves, the PLD determines the tradeoff curve (see \Cref{prop:pld_to_tradeoff}).
+As with hockey-stick curves, the PLD determines the tradeoff curve.
+The well-known Neyman--Pearson lemma states that the optimal testing rule thresholds the PLD. For convenience, given $z^* \in \overline{\bR}$, we call $\psi : \overline{\bR} \to [0, 1]$ a $z^*$-threshold when $\psi(z) = 0$ for $z < z^*$ and $\psi(z) = 1$ for $z > z^*$.
+
+\begin{proposition}
+    \label{prop:pld_to_tradeoff}
+    Let $(P, Q)$ be a pair of distributions and let $F$ be the CDF of $\pld(P \parallel Q)$. Then, for every $\alpha \in [0, 1]$, setting $z_\alpha := \min\{z \in \overline{\bR} : F(z) \geq \alpha\}$, there is a $z_\alpha$-threshold $\psi_\alpha$ such that
+    \begin{align*}
+        \tau(\alpha) = \E_{Z \sim \pld(P \parallel Q)}[\psi_\alpha(Z) e^{-Z}]
+    \end{align*}
+    and such that $\E_{Z \sim \pld(P \parallel Q)}[\psi_\alpha(Z)] = 1 - \alpha$. Moreover, if $\alpha = F(z^*)$, then, for $Z \sim \pld(P \parallel Q)$, $\psi_\alpha(Z) = 1(Z > z^*)$ almost surely.
+\end{proposition}
+
 For convenience, we denote the tradeoff curve corresponding to a PLD $L$ as $\tau_L$.
 It is common to represent the privacy characteristics of a mechanism by either its hockey-stick curve or its tradeoff curve.
 We show that there is a natural link between these representations via inversion and convex conjugacy.
@@ -189,7 +197,6 @@ For a convex function $g$, we denote its convex conjugate by $g^*(y) := \sup_{x 
 Note that we can extend tradeoff functions to the real-line by setting them to $\infty$ outside their support $[0, 1]$.
 Note that a special case of the following formula appears in \cite{DongRS19} (Prop 2.12) for symmetric tradeoff functions but this generalization is new to the best of our knowledge.
 It also appears independently as Lemma 10 in \cite{glasserman2026privacy}.
-We give a proof in \Cref{app:prelim_proofs}.
 
 \begin{proposition}
     \label{prop:tradeoff_to_hs}

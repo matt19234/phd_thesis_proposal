@@ -196,20 +196,17 @@
   year =          {2020},
 }
 
-@{jax-privacy2022github,
-  author =        {Balle, Borja and Berrada, Leonard and
-                   Charles, Zachary and Choquette-Choo, Christopher A and
-                   De, Soham and Doroshenko, Vadym and Dvijotham, Dj and
-                   Galen, Andrew and Ganesh, Arun and
-                   Ghalebikesabi, Sahra and Hayes, Jamie and
-                   Kairouz, Peter and McKenna, Ryan and McMahan, Brendan and
-                   Pappu, Aneesh and Ponomareva, Natalia and
-                   Pravilov, Mikhail and Rush, Keith and Smith, Samuel L and
-                   Stanforth, Robert},
-  title =         {{JAX}-{P}rivacy: Algorithms for Privacy-Preserving
-                   Machine Learning in JAX},
-  year =          {2025},
-  url =           {http://github.com/google-deepmind/jax_privacy},
+@software{jax-privacy2022github,
+ author = {Balle, Borja and Berrada, Leonard and Charles, Zachary and
+Choquette-Choo, Christopher A and De, Soham and Doroshenko, Vadym and Dvijotham,
+Dj and Galen, Andrew and Ganesh, Arun and Ghalebikesabi, Sahra and Hayes, Jamie
+and Kairouz, Peter and McKenna, Ryan and McMahan, Brendan and Pappu, Aneesh and
+Ponomareva, Natalia and Pravilov, Mikhail and Rush, Keith and Smith, Samuel L
+and Stanforth, Robert},
+  title = {{JAX}-{P}rivacy: Algorithms for Privacy-Preserving Machine Learning in JAX},
+  url = {http://github.com/google-deepmind/jax_privacy},
+  version = {0.4.0},
+  year = {2025},
 }
 
 @inproceedings{tholoniat2024cookie,
@@ -444,24 +441,6 @@
                    Differential Privacy and Applications to
                    Differentially Private Deep Learning},
   year =          {2021},
-}
-
-@{ST22,
-  author =        {Smith, Adam and Thakurta, Abhradeep},
-  title =         {Fully {{Adaptive Composition}} for {{Gaussian
-                   Differential Privacy}}},
-  abstract =      {We show that Gaussian Differential Privacy, a variant
-                   of differential privacy tailored to the analysis of
-                   Gaussian noise addition, composes gracefully even in
-                   the presence of a fully adaptive analyst. Such an
-                   analyst selects mechanisms (to be run on a sensitive
-                   data set) and their privacy budgets adaptively, that
-                   is, based on the answers from other mechanisms run
-                   previously on the same data set. In the language of
-                   Rogers, Roth, Ullman and Vadhan, this gives a filter
-                   for GDP with the same parameters as for nonadaptive
-                   composition.},
-  url =           {http://arxiv.org/abs/2210.17520},
 }
 
 @inproceedings{KoskelaTH23,
@@ -904,4 +883,56 @@
   series        = {ICML '24},
   year          = {2024},
   publisher     = {JMLR, Inc.}
+}
+
+@inproceedings{BalleBG18,
+  title         = {Privacy Amplification by Subsampling: Tight Analyses via Couplings and Divergences},
+  author        = {Balle, Borja and Barthe, Gilles and Gaboardi, Marco},
+  booktitle     = {Advances in Neural Information Processing Systems 31},
+  series        = {NeurIPS '18},
+  year          = {2018},
+  publisher     = {Curran Associates, Inc.},
+  pages         = {6277--6287}
+}
+
+@article{steinkeCompositionAmplification,
+  title={Composition of differential privacy \& privacy amplification by subsampling},
+  author={Steinke, Thomas},
+  journal={arXiv preprint arXiv:2210.00597},
+  year={2022}
+}
+
+@article{wang2018renyi-substitute-wor,
+  author       = {Yu{-}Xiang Wang and
+                  Borja Balle and
+                  Shiva Prasad Kasiviswanathan},
+  title        = {Subsampled R{\'{e}}nyi Differential Privacy and Analytical Moments
+                  Accountant},
+  journal      = {J. Priv. Confidentiality},
+  volume       = {10},
+  number       = {2},
+  year         = {2020}
+}
+
+@article{DeBHSB22,
+  title         = {Unlocking High-Accuracy Differentially Private Image Classification through Scale},
+  author        = {De, Soham and Berrada, Leonard and Hayes, Jamie and Smith, Samuel L and Balle, Borja},
+  journal       = {arXiv preprint arXiv:2204.13650},
+  year          = {2022}
+}
+
+@online{ST22,
+  ids = {smith2022fullyadaptivecompositiongaussian},
+  title = {Fully {{Adaptive Composition}} for {{Gaussian Differential Privacy}}},
+  author = {Smith, Adam and Thakurta, Abhradeep},
+  date = {2022-10-31},
+  eprint = {2210.17520},
+  eprinttype = {arXiv},
+  eprintclass = {cs},
+  url = {http://arxiv.org/abs/2210.17520},
+  urldate = {2022-11-13},
+  abstract = {We show that Gaussian Differential Privacy, a variant of differential privacy tailored to the analysis of Gaussian noise addition, composes gracefully even in the presence of a fully adaptive analyst. Such an analyst selects mechanisms (to be run on a sensitive data set) and their privacy budgets adaptively, that is, based on the answers from other mechanisms run previously on the same data set. In the language of Rogers, Roth, Ullman and Vadhan, this gives a filter for GDP with the same parameters as for nonadaptive composition.},
+  langid = {english},
+  pubstate = {prepublished},
+  keywords = {Computer Science - Cryptography and Security,Computer Science - Machine Learning}
 }
