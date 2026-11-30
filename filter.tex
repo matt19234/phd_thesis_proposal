@@ -1,25 +1,25 @@
 \section{General Theory of Privacy Filters and Application to Private Learning}
 \label{sec:filter}
 
-\todo{rewrite and cite \cite{lecuyer2021practical}}
+In this section, we discuss another core object of study in privacy accounting, namely composition.
+Composition occurs in various forms that offer increasing degrees of flexibility for applications including private ML.
+Here, I develop and present a general theory for exact PLD-based accounting of fully adaptive composition.
+Much of this discussion and the results are already complete and presented in the work \cite{regehr2026privacy}, where I am lead author.
+In the final subsection, I will briefly discuss unfinished applications of the theory to private ML.
 
-% In this section, we informally develop our main research agenda, results, and techniques.
-% Careful definitions are delayed until the preliminaries in~\Cref{sec:preliminaries}.
+\subsection{Background on Fully Adaptive Composition}
 
-\subsection{Background}
-
-As a starting point for our work, consider arguably the simplest form of privacy, namely pure DP.
+As a starting point, consider arguably the simplest form of privacy, namely pure DP.
 A mechanism $M$ is called $\eps$-DP if $\lvert \log\left( \frac{dM(D_1)}{dM(D_2)}(y) \right) \rvert \leq \eps$ for all $y \in \cY$.
 This form of privacy simplifies the full privacy characteristics of the mechanism $M$ down to its absolute maximum privacy loss, measured as a log-likelihood ratio.
 While this may lose considerable information, it is simple to understand and composes well.
 Given a sequence of mechanisms $M_1, M_2, \dots, M_k$ where each query $M_i(\cdot; y_1, \dots, y_{i - 1})$ may depend on the result of previous queries $y^i := (y_1, \dots, y_{i - 1})$ but satisfies $\eps_i$-DP independently of $y^i$, then the adaptive composition $M_1 \otimes \dots \otimes M_k$ given by running these queries in sequence is known to satisfy $(\eps_1 + \dots + \eps_k)$-DP \cite{dwork2014algorithmic}.
-We call this form of adaptivity partial adaptivity because each round of interaction with the data may depend on previously observed randomized outcomes whereas the privacy cost of each round must still be fixed in advance.
+We call this partial adaptivity because each round of interaction with the data may depend on previously observed randomized outcomes whereas the privacy cost of each round must still be fixed in advance.
 
 It is reasonable to ask whether pure DP composition remains valid in the fully adaptive setting where the pure DP privacy cost of each query $\eps_i$ may depend on the history $y^i$.
 In this case, it is necessary to introduce a \textit{privacy filter}, an intermediary that monitors the interaction and halts it in order to maintain a predetermined privacy budget for the entire process.
 The pure DP filter is initialized with a fixed $\eps$-DP budget and allows a fully adaptive sequence of $\eps_1, \eps_2, \dots, \eps_t$-DP queries as long as $\eps_1 + \dots + \eps_t \leq \eps$.
-Rogers et al.
-\cite{RogersRUV16} show that any interaction with the pure DP filter has a privacy cost satisfying $\eps$-DP.
+Rogers et al. \cite{RogersRUV16} show that any interaction with the pure DP filter has a privacy cost satisfying $\eps$-DP.
 
 While pure DP is intuitive and composable, it captures only a very rough sense of a mechanism's privacy characteristics and many practical mechanisms do not satisfy pure DP at all.
 A number of statistical problems are known to exhibit a significant gap between pure DP solutions and so-called \textit{approximate DP} solutions \cite{SteinkeU17a}.
@@ -31,8 +31,7 @@ Moreover, due to the central limit theorem, the privacy cost of composing many s
 Therefore GDP occupies a central role in DP.
 Accordingly, GDP composes well.
 For a partially adaptive sequence of $\mu_1, \dots, \mu_t$-GDP queries, the composition satisfies $\sqrt{\mu_1^2 + \dots \mu_t^2}$-GDP.
-Furthermore, Koskela et al.
-as well as Smith and Thakurta \cite{KoskelaTH23,ST22} show that this remains the case under full adaptivity.
+Furthermore, Koskela et al. as well as Smith and Thakurta \cite{KoskelaTH23,ST22} show that this remains the case under full adaptivity.
 That is, for a fixed $\mu$, any interaction with the GDP filter that verifies $\mu_1^2 + \dots + \mu_t^2 \leq \mu^2$ satisfies $\mu$-GDP, even when $\mu_i = \mu_i(y_1, \dots, y_{i - 1})$ depends on previous results in the interaction.
 
 Unfortunately, while scalar measures of privacy such as $\varepsilon$-DP and $\mu$-GDP are simple and compose well, these are only an approximation of the true privacy characteristics of a typical mechanism.
@@ -59,7 +58,7 @@ That is, for any adaptive sequence $M_1, \dots, M_k$ such that $\pld(M_i(\cdot; 
 \end{align*}
 This partially adaptive composition can be computed efficiently by numerical techniques including the fast Fourier transform \cite{KoskelaJH20}.
 
-Our overarching research direction in this paper is to understand and mitigate any additional privacy costs under full adaptivity that do not occur under partial adaptivity.
+My overarching research goal here is to understand and mitigate any additional privacy costs under full adaptivity that do not occur under partial adaptivity.
 We have seen that full adaptivity comes for free under lossy pure DP and GDP accounting, so it is natural to investigate whether full adaptivity is also free under exact PLD accounting.
 While PLDs are not scalars, they can still be assigned a canonical information-theoretic partial order known as the \textit{Blackwell order}.
 With the Blackwell order $\preceq$ in hand, the natural extension of scalar composition filters to the exact PLD setting, which we call the \textit{natural filter}, is described in \Cref{alg:natural_filter}.
@@ -84,8 +83,8 @@ If this is true for any choice of $B$, we can reasonably conclude that full adap
 
 \subsection{Full Adaptivity is Not Free in General}
 
-We present a new new theoretical tools enabling an analysis of the privacy characteristics of the natural filter.
-We enumerate the consequences of applying the natural filter in a number of concrete settings.
+I develop and present new theoretical tools enabling an analysis of the privacy characteristics of the natural filter.
+I will enumerate the consequences of applying the natural filter in a number of concrete settings.
 Unfortunately, the key result is that the natural filter only provides the intended privacy guarantee when the set of permissible queries is closed under composition and totally-ordered.
 This is a highly restrictive condition and rules out nearly all realistic choices of queries.
 
@@ -113,12 +112,12 @@ We model a fully adaptive interaction as a game between an adversarial privacy a
 At the beginning of each round, the curator has already permitted queries with exact (PLD) privacy costs $L_1, \dots, L_{t - 1}$ and only accepts queries from the analyst with a privacy cost satisfying a rule $L_t \in \Gamma(L_1, \dots, L_{t - 1})$.
 Notice that any interaction with a privacy filter can be modelled by such a rule $\Gamma$.
 
-Our analysis also relies on the fact that, like real-valued scalars, PLDs are also analytically complete (see~\Cref{prop:sup-conv}).
+The analysis also relies on the fact that, like real-valued scalars, PLDs are also analytically complete (see~\Cref{prop:sup-conv}).
 That is, for any non-empty set $\cL$ of PLDs, there exists a unique PLD $\sup{\cL}$ that dominates $\cL$ but is dominated by any upper bound for $\cL$.
 Analogously, one can take infima of PLDs.
-To the best of our knowledge, this is a new observation.
+To the best of my knowledge, this is a new observation.
 
-With the supremum in hand, we show that the privacy cost of any fully adaptive interaction with a privacy rule satisfies a Bellman equation.
+With the supremum in hand, I show that the privacy cost of any fully adaptive interaction with a privacy rule satisfies a Bellman equation.
 This enables an exact PLD-based privacy analysis of any privacy filter as well as fully adaptive interaction in general.
 As a result, this tool may be of independent theoretical and practical interest.
 
@@ -139,25 +138,24 @@ On the other hand, by adversarially choosing the next query from $\{L_1, L_2\}$ 
 That is, the natural filter can only enforce branchwise validity $\sup\{L_1 \oplus L_1, L_1 \oplus L_2\} \preceq B$ when we really need $L_1 \oplus \sup\{L_1, L_2\} \preceq B$.
 These are equivalent for filters based on real-valued scalars but not necessarily for exact PLD costs.
 
-More generally, using the Bellman equation we show that the natural filter is universally free for any privacy constraint $B$ for precisely those query families in which the supremum distributes over convolution, i.e.
+More generally, using the Bellman equation I show that the natural filter is universally free for any privacy constraint $B$ for precisely those query families in which the supremum distributes over convolution, i.e.
 \begin{align*}
     \forall L \in \cL, \cL' \subseteq \cL^{< \infty} \quad \sup\{L \oplus \cL'\} = L \oplus \sup\{\cL'\}.
 \end{align*}
 It is relatively straightforward to prove that distributivity holds when $\cL^{< \infty}$ is totally-ordered.
-Proving the reverse is substantially more technically challenging and we devote all of~\Cref{sec:total_ordering_proof} to its proof.
-Our main objective there is to show that, for a pair of non-degenerate queries $L_1, L_2$ that are not totally-ordered, we can exploit the topology of the queries in order to amplify the gaps between them under composition and conclude that, without loss of generality,
+Proving the reverse is substantially more technically challenging.
+It requires showing that, for a pair of non-degenerate queries $L_1, L_2$ that are not totally-ordered, one can exploit the topology of the queries in order to amplify the gaps between them under composition and conclude that, without loss of generality,
 \begin{align*}
     L_1 \oplus \sup\{L_1, L_2\} \succ \sup\{L_1 \oplus L_1, L_1 \oplus L_2\}.
 \end{align*}
-Our techniques show in general that privacy gaps can be amplified by composition, which may be of independent interest.
-To the best of our knowledge, this is also the first application of topological methods to privacy analysis.
+These techniques show in general that privacy gaps can be amplified by composition, which may be of independent interest.
+To the best of my knowledge, this is also the first application of topological methods to privacy analysis.
 
-While it is disappointing that the natural filter can fail even for very well-behaved families of queries, we have only shown the existence of one privacy budget $B$ triggering this failure.
+While it is disappointing that the natural filter can fail even for very well-behaved families of queries, I have only shown the existence of one privacy budget $B$ triggering this failure.
 It is reasonable to ask whether full adaptivity with exact privacy accounting is still free for well-structured privacy constraints.
 To understand this situation, we may apply the Bellman equation to obtain a more general characterization of the privacy cost of interacting with the natural filter under specific combinations of query and privacy budget constraints.
 Key results are summarized in~\Cref{tab:natural-filter-examples}.
 Overall, imposing generous structural assumptions on both queries and privacy budgets is not enough to enable free full adaptivity for practical situations.
-% We refer to \Cref{sec:implications-special-case} for a more detailed list of consequences of our characterization of the natural filter's privacy cost, including plots demonstrating examples of privacy failure.
 
 \begin{table}[H]
     \centering
@@ -191,9 +189,9 @@ Overall, imposing generous structural assumptions on both queries and privacy bu
 \subsection{How Badly Can the Natural Filter Fail?}
 
 Although we have seen that full adaptivity does not generally come for free, it is so far unclear whether it is possible to quantify the additional privacy cost of full adaptivity.
-We partially answer this question by providing an upper bound on the privacy guarantee of an interaction with the natural filter under an $(\eps, \delta)$-DP privacy constraint.
+I and my collaborators partially answer this question by providing an upper bound on the privacy guarantee of an interaction with the natural filter under an $(\eps, \delta)$-DP privacy constraint.
 
-For technical reasons, we restrict our analysis to so-called \textit{symmetric} queries.
+For technical reasons, the analysis is restricted to so-called \textit{symmetric} queries.
 We call a query symmetric if its PLD $L = \pld(P \parallel Q)$ is such that $\pld(P \parallel Q) = \pld(Q \parallel P)$, i.e.
 $P$ is as difficult to distinguish from $Q$ as $Q$ is from $P$.
 Many typical mechanisms have symmetric privacy costs.
@@ -206,14 +204,14 @@ Many typical mechanisms have symmetric privacy costs.
     \end{align*}
 \end{theorem}
 
-Our upper bound analysis of the natural filter for symmetric queries reduces to a much simpler discrete privacy accounting problem.
+This upper bound analysis of the natural filter for symmetric queries reduces to a much simpler discrete privacy accounting problem.
 First, we discretize the privacy loss into an appropriate range of scales $\eps_1 \leq \eps_2 \leq \dots \leq \eps_n$ ($n = O_{\eps, \delta}(\log{k})$).
 Using symmetry, we show that a symmetric query can be well-approximated by a mixture of randomized response (RR) queries at each scale $\eps_i$.
 RR is the canonical discrete mechanism that outputs a single randomized bit by flipping a biased coin.
 After discretization, we can replace the natural filter by a more permissive additive filter that maintains a separate scalar budget for each scale $\eps_i$.
 Any interaction accepted by the natural filter is also accepted by the additive filter applied to discrete approximations of the original queries, so it remains to bound the privacy cost of the simpler additive filter.
 To this end, we show that, with high probability, an interaction with the additive filter can be viewed as a post-processing of a non-adaptive sequence of randomized response queries tuned according to the budget allocated at each privacy scale $\eps_i$.
-Therefore, up to a small failure probability, our problem reduces to controlling the privacy loss of the composition of the non-adaptive sequence of discrete queries.
+Therefore, up to a small failure probability, the problem reduces to controlling the privacy loss of the composition of the non-adaptive sequence of discrete queries.
 
 Essentially, while the natural filter can fail in general, it cannot fail too badly.
 The additional privacy cost of full adaptivity with exact privacy accounting is at most a $O_{\eps, \delta}(\log{k})$ factor increase in the privacy cost, where $k$ is the number of rounds of interaction.
@@ -221,12 +219,12 @@ It is not clear if the $\log{k}$ factor increase in privacy cost is tight or not
 
 \subsection{Privacy Filters are Captured by Residues}
 
-We have shown that full adaptivity does not come for free, even under generous structural assumptions, though the additional cost is at most logarithmic in the number of rounds of interaction.
+I have shown that full adaptivity does not come for free, even under generous structural assumptions, though the additional cost is at most logarithmic in the number of rounds of interaction.
 
-Our next goal is to understand whether it is possible at all to construct a valid privacy filter based on exact PLD accounting.
-Indeed, we develop a general purpose algorithm design framework that will allow us to construct nearly free privacy filters for important applications.
+The next goal is to understand whether it is possible at all to construct a valid privacy filter based on exact PLD accounting.
+Indeed, I develop a general purpose algorithm design framework that will allow us to construct nearly free privacy filters for important applications.
 
-Our starting point is to notice that existing scalar composition filters can be reframed as maintaining a \textit{remaining} privacy budget rather than maintaining an estimate of the privacy budget consumed thus far.
+The starting point is to notice that existing scalar composition filters can be reframed as maintaining a \textit{remaining} privacy budget rather than maintaining an estimate of the privacy budget consumed thus far.
 This can immediately be extended to the setting of exact privacy accounting with PLDs.
 To this end, fix a class of budget $\cB$ and a class of legal queries $\cL$ and consider the updating budget filter described in \Cref{alg:update_filter}.
 
@@ -262,7 +260,7 @@ In this case, we call the updated budget $U(B, L)$ a residue of $B$ with respect
 \end{theorem}
 
 It turns out that residue filters already capture all existing privacy filters based on scalar composition including the pure DP filter, the GDP filter, and the R\'enyi filter.
-In fact, we show that the natural filter itself is a residue filter exactly when it is free.
+In fact, I have shown that the natural filter itself is a residue filter exactly when it is free.
 Essentially, we can interpret the natural filter, when it is free, as the residue filter that considers all legal residual budget updates and simply takes the supremum over all of them.
 Unfortunately, as we have seen, taking the \textit{best} residual budget by way of supremum may paradoxically lead to a budget that no longer satisfies the residue condition.
 
@@ -277,7 +275,7 @@ Unfortunately, as we have seen, taking the \textit{best} residual budget by way 
 \subsection{Residues Can Recover Asymptotically Free Full Adaptivity}
 
 We now have an algorithm-design tool that unifies all existing privacy filters.
-While we have seen that full adaptivity cannot come completely for free under exact accounting, our final goal is to understand whether the residue filter framework can be used to recover asymptotically free full adaptivity in practical special cases.
+While we have seen that full adaptivity cannot come completely for free under exact accounting, the next goal is to understand whether the residue filter framework can be used to recover asymptotically free full adaptivity in practical special cases.
 More formally, we consider the regime in which the size of the queries tends to zero and the overall budget size tends to infinity.
 In this regime, we would like a filter that permits asymptotically as many queries as the natural filter, which performs exact privacy accounting.
 To this end, we introduce a new filter that improves upon the na\"ive GDP filter.
@@ -309,8 +307,8 @@ In the following, we denote by $o(1)$ an error term tending to zero in this regi
 
 As a consequence, the GDP residue filter permits asymptotically and on average a factor $\frac{\pi}{2}$ (i.e.
 about 50\%) more pure DP queries than the na\"ive GDP filter.
-Perhaps more notably, we show that this is asymptotically optimal in the sense that no more pure DP queries can be permitted, even without any adaptivity at all \cite{regehr2026privacy}.
-We present empirical evidence in~\Cref{fig:gdp_res_filter} closely matching this theoretical prediction in a realistic parameter regime.
+Perhaps more notably, I show that this is asymptotically optimal in the sense that no more pure DP queries can be permitted, even without any adaptivity at all \cite{regehr2026privacy}.
+\Cref{fig:gdp_res_filter} provides empirical evidence in closely matching this theoretical prediction in a realistic parameter regime.
 
 % \begin{figure}[htbp]
 \begin{figure}[H]
@@ -340,7 +338,17 @@ We present empirical evidence in~\Cref{fig:gdp_res_filter} closely matching this
 
 \subsection{Applications to Private Learning}
 
-\todo{}
+Fully adaptive composition is key to private ML in the following two ways.
 
-In particular, we have shown that, although full adaptivity comes with a cost in general, this cost can be driven to zero asymptotically by a careful choice of residual budget updates.
-We expect it is possible to construct many more kinds of residue filters that enable asymptotically free full adaptivity for a broad range of other applications, including private machine learning.
+\paragraph{Repeated and Flexible Private Training.} First, it may be desirable to enable repeated training of a model while varying parameters controlling the privacy cost, namely the noise multiplier $\sigma$ and the batch size $b$/subsampling rate $\gamma$. For example, a company may offer private model training as a service to its users while offering the user flexibility in how much privacy budget is allocated to each training run \cite{lecuyer2019privacy}. In this setting, we must design a privacy filter that handles queries running DP-SGD for a large number of iterations. The filter should be designed so that, regardless of the user's free choices, the user is able to issue nearly as many training requests adaptively as if they had decided up front how much budget to allocate every request.
+
+\paragraph{Improved Private Optimization.} Improvements in fully adaptive composition can also be very helpful during individual iterations of a single training run. \cite{lecuyer2021practical} show that adaptively choosing the noise multiplier and batch size based on optimization indicators can meaningfully boost the performance of DP-SGD. However, changing these parameters adaptively during optimization changes the implicity privacy budget allocated to each iteration. As a result, realizing and maximizing these performance improvements relies on a privacy filter that handles queries corresponding to indivividual iterations of DP-SGD.
+
+We have shown that, although full adaptivity comes with a cost in general, this cost can be driven to zero asymptotically by a careful choice of residual budget updates.
+Consequently, for both of these cases, I expect that it is possible to design a residue structure enabling nearly free full adaptivity.
+
+I have developed a preliminary residual structure that may yield the desired asymptotic result for both of these cases simultaneously.
+The main idea I am exploring is a modification of the Gaussian residue to include a Poisson-shaped error term that smoothly handle non-Gaussian components of each query.
+Preliminary calculations show that this residue filter should handle adaptively repeated private training with asymptotically vanishing overhead.
+The next task is to determine whether the same filter can handle individual iterations of DP-SGD as well in order to support adaptive optimization.
+The goal is to complete this work by the end of Winter 2027.
