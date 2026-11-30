@@ -3,7 +3,12 @@
 Differential Privacy (DP) \cite{dwork2006calibrating} is a rigorous notion of data privacy that protects against a host of attacks including membership inference \cite{homer2008resolving,dwork2015robust,carlini2022membership} and data reconstruction \cite{dinur2003revealing,dwork2007price,carlini2021extracting,balle2022reconstructing,dick2023confidence,nasr2023scalable}.
 As such, there is a sustained push to integrate and deploy DP in a large number of applications \cite{opendp-registry}, from machine learning (ML) and artificial intelligence (AI) models \cite{kairouz2021practical,sinha2025vaultgemma}, to analytics collection \cite{rogers2020linkedin,apple-emoji,ding2017collecting}, to data releases \cite{adeleye2023publishing,abowd20222020}, as well as in general libraries and systems supporting those applications \cite{gaboardi2020programming,wilson2020differentially,jax-privacy2022github,tholoniat2024cookie,ghazi2025differential}.
 
-Machine learned models trained on sensitive data are increasingly being deployed to the public. This constitutes a growing privacy risk that training data may be inadvertently released or deliberately mined by malicious actors. \cite{nasr2023scalable} show that an unexpected prompt may cause a large-language model (LLM) to directly output sensitive training data (see~\Cref{fig:mem}), even if the model has been heuristically \textit{aligned} to avoid this behaviour. Automated attacks can reconstruct large amounts of LLM training data at relatively low cost. \cite{knolle2026disparate} demonstrate successful member inference attacks (MIAs) against ML models trained on medical data. In medical and clinical settings, a successful MIA of an individual may be enough to reveal protected characteristics including disease history.
+Machine learned models trained on sensitive data are increasingly being deployed to the public.
+This constitutes a growing privacy risk that training data may be inadvertently released or deliberately mined by malicious actors.
+\cite{nasr2023scalable} show that an unexpected prompt may cause a large-language model (LLM) to directly output sensitive training data (see~\Cref{fig:mem}), even if the model has been heuristically \textit{aligned} to avoid this behaviour.
+Automated attacks can reconstruct large amounts of LLM training data at relatively low cost.
+\cite{knolle2026disparate} demonstrate successful member inference attacks (MIAs) against ML models trained on medical data.
+In medical and clinical settings, a successful MIA of an individual may be enough to reveal protected characteristics including disease history.
 
 \begin{figure}[htbp]
     \centering
@@ -12,11 +17,22 @@ Machine learned models trained on sensitive data are increasingly being deployed
     \label{fig:mem}
 \end{figure}
 
-These risks motivate the application of DP to ML to ensure mathematically rigorous privacy guarantees. A workhorce of DP-ML and the main subject of this research proposal is the differentially private stochastic gradient descent (DP-SGD) family of algorithms \cite{AbadiCGMMTZ16}. Optimization algorithms for machine learning based on SGD involve repeatedly subsampling batches from a large dataset and updating the learned model by the gradient of the batch. DP-SGD modifies this by adding noise to the batch gradients before each model update. The noise must be large enough to mask the contribution of individual users while still preserving the overall loss signal of the batch. Unfortunately, DP-SGD is not yet widely adopted for machine learning because the level of noise known to achieve meaningful privacy guarantees may significantly degrade the quality of the trained model \cite{BuDLS20}.
+These risks motivate the application of DP to ML to ensure mathematically rigorous privacy guarantees.
+A workhorce of DP-ML and the main subject of this research proposal is the differentially private stochastic gradient descent (DP-SGD) family of algorithms \cite{AbadiCGMMTZ16}.
+Optimization algorithms for machine learning based on SGD involve repeatedly subsampling batches from a large dataset and updating the learned model by the gradient of the batch.
+DP-SGD modifies this by adding noise to the batch gradients before each model update.
+The noise must be large enough to mask the contribution of individual users while still preserving the overall loss signal of the batch.
+Unfortunately, DP-SGD is not yet widely adopted for machine learning because the level of noise known to achieve meaningful privacy guarantees may significantly degrade the quality of the trained model \cite{BuDLS20}.
 
-A promising avenue for improving the practicality of DP-SGD comes from advances in privacy accounting. Privacy accounting concerns the analytic and algorithmic quantification of the privacy leakage of a given DP mechanism. Accountants must generally report an upper bound on worst-case privacy leakage. A complementary research direction is privacy auditing, which employs empirical techniques to estimate actual privacy leakage under various real-world threat models \cite{JagielskiUO20}. While auditing has revealed privacy loss lower bounds approaching theoretical accounting bounds for DP-SGD \cite{NasrH0BTJCT23}, substantial gaps remain. The overarching goal of this research proposal is to develop new theory for privacy accounting that not only help close this gap but also reveal insights into designing new algorithms for private learning.
+A promising avenue for improving the practicality of DP-SGD comes from advances in privacy accounting.
+Privacy accounting concerns the analytic and algorithmic quantification of the privacy leakage of a given DP mechanism.
+Accountants must generally report an upper bound on worst-case privacy leakage.
+A complementary research direction is privacy auditing, which employs empirical techniques to estimate actual privacy leakage under various real-world threat models \cite{JagielskiUO20}.
+While auditing has revealed privacy loss lower bounds approaching theoretical accounting bounds for DP-SGD \cite{NasrH0BTJCT23}, substantial gaps remain.
+The overarching goal of this research proposal is to develop new theory for privacy accounting that not only help close this gap but also reveal insights into designing new algorithms for private learning.
 
-A prominent direction of theoretical improvement in accounting comes from alternative quantifications of privacy, especially those that offer tighter or even lossless accounting of composition. The classical $(\epsilon, \delta)$-DP \cite{dwork2006our} (or approximate DP) was first refined by forms of privacy derived from R\'enyi divergence including zCDP \cite{DworkR16,bun2016concentrated} and RDP \cite{mironov2017renyi}.
+A prominent direction of theoretical improvement in accounting comes from alternative quantifications of privacy, especially those that offer tighter or even lossless accounting of composition.
+The classical $(\epsilon, \delta)$-DP \cite{dwork2006our} (or approximate DP) was first refined by forms of privacy derived from R\'enyi divergence including zCDP \cite{DworkR16,bun2016concentrated} and RDP \cite{mironov2017renyi}.
 Later, exact forms of privacy accounting were developed including privacy profiles, privacy loss distributions (PLDs) \cite{sommer2019privacy}, and $f$-DP \cite{DongRS19}.
 These exact forms of accounting are practically and theoretically appealing as they tightly capture composition as well as resilience to membership inference attacks framed as hypothesis tests \cite{WassermanZ10,DongRS19}.
 Exact composition, while more complex, can be computed efficiently to arbitrary precision by numerical methods \cite{KoskelaJH20,gopi2021numerical}.
@@ -25,7 +41,8 @@ Exact composition, while more complex, can be computed efficiently to arbitrary 
 
 \todo{rewrite}
 
-An important component of DP-SGD that requires accurate accounting is dataset subsampling step. Subsampling is well-known to offer a privacy benefit, often called privacy amplification by subsamping (see, e.g., \cite{BalleBG18, steinkeCompositionAmplification}).
+An important component of DP-SGD that requires accurate accounting is dataset subsampling step.
+Subsampling is well-known to offer a privacy benefit, often called privacy amplification by subsamping (see, e.g., \cite{BalleBG18, steinkeCompositionAmplification}).
 
 One of the key contributions of \cite{AbadiCGMMTZ16} was the moments accountant, which gives tighter bounds for the mechanism than the generic composition theorems.
 Later work improved the accountant by giving improved bounds on the R{\'e}nyi Differential Privacy guarantees of the subsampled Gaussian mechanism under both Poisson subsampling and sampling without replacement~\cite{mironov2019renyi-addremove-poisson, wang2018renyi-substitute-wor}.
@@ -37,15 +54,20 @@ Consequently, ``saving'' such a factor in the value of $\varepsilon$ through tig
 While earlier \emph{approximate} techniques for privacy accounting (e.g., moments accountant of~\cite{AbadiCGMMTZ16} and related methods) were lossy, a more recent line of work focuses on \emph{exact} computation of privacy loss by numerically estimating the privacy parameters~\cite{sommerPLD, koskela20-gaussian-variants, koskela21-one-dimensional-outputs, GopiLW21, zhu22-optimal-characteristic-functions}.
 
 Most privacy accounting techniques for DP-SGD assume a version of the algorithm that employs amplification by \emph{Poisson} subsampling.
-That is, the batch for each iteration is formed by including each point independently with sampling probability $\gamma$. 
+That is, the batch for each iteration is formed by including each point independently with sampling probability $\gamma$.
+
 Other privacy accountants consider a variant where random batches of a fixed size are selected for each step.
-Note that both of these are inconsistent with the standard method in the non-private setting, where batches are formed by randomly permuting and then partitioning the dataset. 
+Note that both of these are inconsistent with the standard method in the non-private setting, where batches are formed by randomly permuting and then partitioning the dataset.
+
 Indeed, the latter approach is much more efficient, and highly-optimized in most libraries.
-Consequently, many works in private machine learning implement a method with the conventional shuffle-and-partition method of batch formation, but employ privacy accountants that assume another method of sampling batches. 
-The hope is that small modifications of this sort would have negligible impact on the privacy analysis, justifying privacy accountants for a setting which is \emph{technically} not matching. 
+Consequently, many works in private machine learning implement a method with the conventional shuffle-and-partition method of batch formation, but employ privacy accountants that assume another method of sampling batches.
+
+The hope is that small modifications of this sort would have negligible impact on the privacy analysis, justifying privacy accountants for a setting which is \emph{technically} not matching.
+
 
 Concurrent work to this paper by \cite{chua2024private} compares the shuffle-and-partition technique with Poisson subsampling.
-Similarly to our results, they find that the batching method can significantly impact the privacy parameters. The main difference is that the concurrent work considers the shuffling sampling scheme, whereas we focus on sampling without replacement in comparison to Poisson subsampling.
+Similarly to our results, they find that the batching method can significantly impact the privacy parameters.
+The main difference is that the concurrent work considers the shuffling sampling scheme, whereas we focus on sampling without replacement in comparison to Poisson subsampling.
 
 \subsection{Privacy Accounting of Fully Adaptive Composition}
 
@@ -53,26 +75,36 @@ Similarly to our results, they find that the batching method can significantly i
 
 Theoretical improvements enabling new forms of composition are also necessary for practical DP usage.
 Concurrent composition \cite{vadhan2021concurrent} supports composition of DP mechanisms running over multiple rounds of parallel interactions with the user---such as the sparse vector technique \cite{dwork2009complexity}.
-This is required in systems that handle queries from multiple parties simultaneously where it is not possible to enforce a sequential ordering of the queries. Individual users may also run DP computations concurrently with a long-running, multi-step mechanism (see e.g. \cite{kostopoulou2023turbo}).
+This is required in systems that handle queries from multiple parties simultaneously where it is not possible to enforce a sequential ordering of the queries.
+Individual users may also run DP computations concurrently with a long-running, multi-step mechanism (see e.g. \cite{kostopoulou2023turbo}).
 
 A natural question is whether developments in privacy accounting are compatible with new forms of composition.
-Ideally, more flexible forms of composition come for free, i.e. existing results for standard composition can be applied to flexibly composed mechanisms without additional privacy costs.
+Ideally, more flexible forms of composition come for free, i.e.
+existing results for standard composition can be applied to flexibly composed mechanisms without additional privacy costs.
 Free flexible composition also enables reuse of existing results including tight analyses for specific mechanisms and empirical computational results.
 As it turns out, concurrent composition is indeed free for all common forms of privacy \cite{vadhan2023concurrent,lyu2022composition}.
 Specifically, Vadhan and Zhang \cite{vadhan2023concurrent} show that for both $f$-DP (including PLD and approximate DP) and RDP (including zCDP) notions of privacy, concurrent composition can be seen as a post-processing of standard composition and thus has the same cost.
 
-Another form of flexible composition and the subject of this work is fully adaptive composition, which concerns the composition of DP mechanisms with interactively chosen privacy costs. Standard composition on the other hand requires the privacy costs to be fixed in advance.
+Another form of flexible composition and the subject of this work is fully adaptive composition, which concerns the composition of DP mechanisms with interactively chosen privacy costs.
+Standard composition on the other hand requires the privacy costs to be fixed in advance.
 This is insufficient for long-running applications in which analysts interactively re-assess the privacy budget allocated to queries in order to meet operational needs \cite{lecuyer2019privacy,kostopoulou2023turbo,kuchler2024cohere}.
 Fully adaptive analysis can also lead to substantial privacy loss savings through advanced versions of parallel composition \cite{lecuyer2019privacy} and individual (personalized) DP \cite{ebadi2015differential}, which enables data dependent privacy accounting in ML model training \cite{FeldmanZ21,yu2022individual} and measurement systems \cite{tholoniat2024cookie,ghazi2025differential}.
 Fully adaptive composition is formalized in terms of \emph{privacy filters} \cite{RogersRUV16}.
 A privacy filter is an algorithm that monitors an interaction between an analyst and a data curator and permits queries as long as a privacy budget condition is maintained.
-The stopping condition should be as permissive as possible such that the resulting interaction provably satisfies a meaningful privacy guarantee. We will informally say that a filter is free if, for a given budget, the filter's stopping condition translates directly into a bound on the privacy cost of the entire filter-analyst interaction with no extra costs. We will further call a filter universally free if this is true for any choice of privacy budget.
+The stopping condition should be as permissive as possible such that the resulting interaction provably satisfies a meaningful privacy guarantee.
+We will informally say that a filter is free if, for a given budget, the filter's stopping condition translates directly into a bound on the privacy cost of the entire filter-analyst interaction with no extra costs.
+We will further call a filter universally free if this is true for any choice of privacy budget.
 
 As with concurrent composition, a key research question is whether advanced privacy accounting techniques can be used to construct free privacy filters for fully adaptive composition.
-Haney et al. \cite{haney2023concurrent} show that concurrent, adaptive composition reduces to adaptive composition.
+Haney et al.
+\cite{haney2023concurrent} show that concurrent, adaptive composition reduces to adaptive composition.
 Therefore, the full expressivity of both concurrency and adaptivity hinges on the existence of free privacy filters for different notions of DP.
 However, privacy filters are not as well understood as concurrent composition.
-We know that adaptive composition under privacy filters is free for $\epsilon$-DP \cite{RogersRUV16} and R\'enyi-based DP \cite{FeldmanZ21,lecuyer2021practical} (zCDP, RDP). The GDP filter, which applies exact ($f$-DP, PLD) accounting to the Gaussian mechanism, is also free \cite{ST22,KoskelaTH23}. This filter was also recently extended to support approximate GDP budgets \cite{tran2026f}. However, for $(\epsilon, \delta)$-DP filters, the best known filter by Whitehouse et al. \cite{WRRW23} extends the RDP filter of Feldman and Zrnic~\cite{FeldmanZ21} to approximate RDP and zCDP, enabling a filter based on lossy translation from $(\epsilon, \delta)$-DP to approximate zCDP \cite{bun2016concentrated}.
+We know that adaptive composition under privacy filters is free for $\epsilon$-DP \cite{RogersRUV16} and R\'enyi-based DP \cite{FeldmanZ21,lecuyer2021practical} (zCDP, RDP).
+The GDP filter, which applies exact ($f$-DP, PLD) accounting to the Gaussian mechanism, is also free \cite{ST22,KoskelaTH23}.
+This filter was also recently extended to support approximate GDP budgets \cite{tran2026f}.
+However, for $(\epsilon, \delta)$-DP filters, the best known filter by Whitehouse et al.
+\cite{WRRW23} extends the RDP filter of Feldman and Zrnic~\cite{FeldmanZ21} to approximate RDP and zCDP, enabling a filter based on lossy translation from $(\epsilon, \delta)$-DP to approximate zCDP \cite{bun2016concentrated}.
 This yields an $(\epsilon, \delta)$-DP privacy filter that is asymptotically free but with worse constants than non-adaptive composition due to translation loss.
 Even less is known about filters under exact forms of privacy.
 We study the \emph{natural filter} in which the realized privacy costs of each query are composed by exact accounting and the realized total cost is compared to a fixed budget.
@@ -83,12 +115,25 @@ We study the \emph{natural filter} in which the realized privacy costs of each q
 
 % We make the following important contributions towards fully understanding privacy filters:
 % \begin{itemize}
-%     \item First, in~\S\ref{sec:adversary_theory}, we present a general-purpose theory of adaptive interaction. We show that the exact privacy cost of interacting with any filter is characterized by a Bellman equation.
-%     \item In \S\ref{sec:residue_filters}, we show that existing privacy filters are subsumed by \emph{residue filters}, which perform exact accounting under a residual update condition. We develop a new GDP residue filter and show that, in the average case, it permits asymptotically a factor $\pi/2$ more pure DP queries than the na\"ive GDP filter and as many pure DP queries as if they were issued non-adaptively.
-%     \item In \S\ref{sec:natural_filter} we apply our theory of constrained adversaries to calculate the exact privacy cost of an interaction with the natural filter. We show that the natural filter is universally free for any budget only for queries that are closed under composition and totally-ordered, in which case the natural filter is captured by a residue filter.
-%     \item In \S\ref{sec:natural-apx}, we consider the widely used natural $(\eps, \delta)$-DP filter, i.e. the filter based on exact composition and $(\eps, \delta)$-DP budget. We show that, while this filter can fail, it does not fail too badly: the interaction still satisfies $(\chi \cdot \eps, \chi \cdot \delta)$-DP where $\chi$ is only poly-logarithmic in $1/\eps,1/\delta$ and the number of rounds of adaptivity.
+%     \item First, in~\S\ref{sec:adversary_theory}, we present a general-purpose theory of adaptive interaction.
+% We show that the exact privacy cost of interacting with any filter is characterized by a Bellman equation.
+%     \item In \S\ref{sec:residue_filters}, we show that existing privacy filters are subsumed by \emph{residue filters}, which perform exact accounting under a residual update condition.
+% We develop a new GDP residue filter and show that, in the average case, it permits asymptotically a factor $\pi/2$ more pure DP queries than the na\"ive GDP filter and as many pure DP queries as if they were issued non-adaptively.
+%     \item In \S\ref{sec:natural_filter} we apply our theory of constrained adversaries to calculate the exact privacy cost of an interaction with the natural filter.
+% We show that the natural filter is universally free for any budget only for queries that are closed under composition and totally-ordered, in which case the natural filter is captured by a residue filter.
+%     \item In \S\ref{sec:natural-apx}, we consider the widely used natural $(\eps, \delta)$-DP filter, i.e.
+% the filter based on exact composition and $(\eps, \delta)$-DP budget.
+% We show that, while this filter can fail, it does not fail too badly: the interaction still satisfies $(\chi \cdot \eps, \chi \cdot \delta)$-DP where $\chi$ is only poly-logarithmic in $1/\eps,1/\delta$ and the number of rounds of adaptivity.
 % \end{itemize}
 
-% Our work also includes some minor contributions including that PLDs can be assigned a natural ordering satisfying a completeness property enabling one to take a supremum of PLDs (see \Cref{prop:sup-conv}). As far as we are aware this property has not been documented in the privacy accounting literature. We also record in \S\ref{sec:implications-special-case} a number of families of queries and budgets that do and do not admit free natural filters. Our key result showing the necessity of total-ordering for universally free natural filters is given in \S\ref{sec:total_ordering_proof} and involves a privacy gap amplification technique that may be of general interest.
+% Our work also includes some minor contributions including that PLDs can be assigned a natural ordering satisfying a completeness property enabling one to take a supremum of PLDs (see \Cref{prop:sup-conv}).
+% As far as we are aware this property has not been documented in the privacy accounting literature.
+% We also record in \S\ref{sec:implications-special-case} a number of families of queries and budgets that do and do not admit free natural filters.
+% Our key result showing the necessity of total-ordering for universally free natural filters is given in \S\ref{sec:total_ordering_proof} and involves a privacy gap amplification technique that may be of general interest.
 
-% We note that a recent preprint independent of and simultaneous to our work also studies the natural filter \cite{tran2026f} and contains a similar total-ordering result under the stronger assumption that some query has unbounded support. We identify a gap in their argument, which we discuss further in~\S\ref{sec:natural_filter}. Their argument can be corrected by further strengthening the assumption to require that some permissible query has continuous support. Our result requires only a very mild non-degeneracy conditio. In particular, our result applies to discretized finite-support queries that arise in numerical implementations of privacy accounting. Our more general result relies on topological techniques that we develop in~\S\ref{sec:total_ordering_proof}.
+% We note that a recent preprint independent of and simultaneous to our work also studies the natural filter \cite{tran2026f} and contains a similar total-ordering result under the stronger assumption that some query has unbounded support.
+% We identify a gap in their argument, which we discuss further in~\S\ref{sec:natural_filter}.
+% Their argument can be corrected by further strengthening the assumption to require that some permissible query has continuous support.
+% Our result requires only a very mild non-degeneracy conditio.
+% In particular, our result applies to discretized finite-support queries that arise in numerical implementations of privacy accounting.
+% Our more general result relies on topological techniques that we develop in~\S\ref{sec:total_ordering_proof}.

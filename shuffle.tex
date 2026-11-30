@@ -39,4 +39,6 @@ See~\Cref{alg:dpsgd} (pseudocode lifted from \cite{chua2024private}).
     \end{algorithmic}
 \end{algorithm}
 
-Before we turn to DP-SGD under shuffling, it is instructive to first consider a simpler variant: Poisson subsampling \cite{MironovTZ19}. Under Poisson subsampling, a pass is made over each element of a dataset $D \in \mathcal{X}^n$ and a batch $\textrm{Poisson}_\gamma(D)$ is formed that includes each element $x \in D$ independently with probability $\gamma \in [0, 1]$. A single iteration of DP-SGD
+Before we turn to DP-SGD under shuffling, it is instructive to first consider a simpler variant: Poisson subsampling \cite{MironovTZ19}.
+Under Poisson subsampling, a pass is made over each element of a dataset $D \in \mathcal{X}^n$ and a batch $\textrm{Poisson}_\gamma(D)$ is formed that includes each element $x \in D$ independently with probability $\gamma \in [0, 1]$.
+A single iteration of DP-SGD
