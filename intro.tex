@@ -5,9 +5,9 @@ As such, there is a sustained push to integrate and deploy DP in a large number 
 
 Machine learned models trained on sensitive data are increasingly being deployed to the public.
 This constitutes a growing privacy risk that training data may be inadvertently released or deliberately mined by malicious actors.
-\cite{nasr2023scalable} show that an unexpected prompt may cause a large-language model (LLM) to directly output sensitive training data (see~\Cref{fig:mem}), even if the model has been heuristically \textit{aligned} to avoid this behaviour.
+\cite{nasr2023scalable} show that an unexpected prompt may cause a large language model (LLM) to directly output sensitive training data (see~\Cref{fig:mem}), even if the model has been heuristically \textit{aligned} to avoid this behaviour.
 Automated attacks can reconstruct large amounts of LLM training data at relatively low cost.
-\cite{knolle2026disparate} demonstrate successful member inference attacks (MIAs) against ML models trained on medical data.
+\cite{knolle2026disparate} demonstrate successful membership inference attacks (MIAs) against ML models trained on medical data.
 In medical and clinical settings, a successful MIA of an individual may be enough to reveal protected characteristics including disease history.
 
 \begin{figure}[htbp]
@@ -18,7 +18,7 @@ In medical and clinical settings, a successful MIA of an individual may be enoug
 \end{figure}
 
 These risks motivate the application of DP to ML to ensure mathematically rigorous privacy guarantees.
-A workhorce of DP-ML and the main subject of this research proposal is the differentially private stochastic gradient descent (DP-SGD) family of algorithms \cite{AbadiCGMMTZ16}.
+A workhorse of DP-ML and the main subject of this research proposal is the differentially private stochastic gradient descent (DP-SGD) family of algorithms \cite{AbadiCGMMTZ16}.
 Optimization algorithms for machine learning based on SGD involve repeatedly subsampling batches from a large dataset and updating the learned model by the gradient of the batch.
 DP-SGD modifies this by adding noise to the batch gradients before each model update.
 The noise must be large enough to mask the contribution of individual users while still preserving the overall loss signal of the batch.
@@ -29,7 +29,7 @@ Privacy accounting concerns the analytic and algorithmic quantification of the p
 Accountants must generally report an upper bound on worst-case privacy leakage.
 A complementary research direction is privacy auditing, which employs empirical techniques to estimate actual privacy leakage under various real-world threat models \cite{JagielskiUO20}.
 While auditing has revealed privacy loss lower bounds approaching theoretical accounting bounds for DP-SGD \cite{NasrH0BTJCT23}, substantial gaps remain.
-The overarching goal of this research proposal is to develop new theory for privacy accounting that not only help close this gap but also reveal insights into designing new algorithms for private learning.
+The overarching goal of this research proposal is to develop new theory for privacy accounting that not only helps close this gap but also reveals insights into designing new algorithms for private learning.
 
 A prominent direction of theoretical improvement in accounting comes from alternative quantifications of privacy, especially those that offer tighter or even lossless accounting of composition.
 The classical $(\epsilon, \delta)$-DP \cite{dwork2006our} (or approximate DP) was first refined by forms of privacy derived from R\'enyi divergence including zCDP \cite{DworkR16,bun2016concentrated} and RDP \cite{mironov2017renyi}.
@@ -40,7 +40,7 @@ Exact composition, while more complex, can be computed efficiently to arbitrary 
 \subsection{Privacy Accounting of Subsampling by Shuffling}
 
 An important component of DP-SGD that requires accurate accounting is the dataset subsampling step.
-Subsampling is well-known to offer a privacy benefit, often called privacy amplification by subsamping (see, e.g., \cite{BalleBG18, steinkeCompositionAmplification}).
+Subsampling is well-known to offer a privacy benefit, often called privacy amplification by subsampling (see, e.g., \cite{BalleBG18, steinkeCompositionAmplification}).
 
 One of the key contributions of the work introducing DP-SGD \cite{AbadiCGMMTZ16} was the moments accountant, which gives tighter bounds for the mechanism than the generic $(\eps, \delta)$-DP composition theorems.
 Later work improved the accountant by giving improved bounds on the R{\'e}nyi Differential Privacy guarantees of the subsampled Gaussian mechanism under both Poisson subsampling and sampling without replacement~\cite{MironovTZ19, wang2018renyi-substitute-wor}.
@@ -59,7 +59,7 @@ Both of these are inconsistent with the standard method in the non-private setti
 Indeed, this approach is much more efficient and highly-optimized in most libraries.
 Consequently, many works in private machine learning implement a method with the conventional shuffle-and-partition method of batch formation but employ privacy accountants that assume another method of sampling batches.
 The hope is that small modifications of this sort would have negligible impact on the privacy analysis, justifying privacy accountants for a setting which is \emph{technically} not matching.
-My and co-authors' work \cite{lebeda2025avoiding} as well as the concurrent work \cite{chua2024private} show that the batching method can significantly impact the privacy parameters.
+Work by my co-authors and me \cite{lebeda2025avoiding} as well as the concurrent work \cite{chua2024private} show that the batching method can significantly impact the privacy parameters.
 As a result, the practice of running shuffling while reporting privacy parameters via accounting techniques designed for more well-understood batch samplers may result in substantial underreported privacy loss.
 % This motivates the first major goal of this thesis proposal, which is to develop exact accounting of DP-SGD under shuffling.
 This motivates developing exact accounting of DP-SGD under shuffling.
@@ -109,19 +109,21 @@ Even less is known about filters under exact forms of privacy.
 
 In addition to improving practical DP usage in general, advances in accounting of fully adaptive composition are key to private ML in the following two ways.
 
-\paragraph{Repeated and Flexible Private Training.} First, it may be desirable to enable repeated training of a model while varying parameters controlling the privacy cost. For example, a company may offer private model training as a service to its users while offering the user flexibility in how much privacy budget is allocated to each training run \cite{lecuyer2019privacy}. A tight accounting of this fully adaptive interaction allows the maximum number of training runs to performed while respecting the same privacy budget.
+\paragraph{Repeated and Flexible Private Training.} First, it may be desirable to enable repeated training of a model while varying parameters controlling the privacy cost. For example, a company may offer private model training as a service to its users while offering the user flexibility in how much privacy budget is allocated to each training run \cite{lecuyer2019privacy}. A tight accounting of this fully adaptive interaction allows the maximum number of training runs to be performed while respecting the same privacy budget.
 
-\paragraph{Improved Private Optimization.} Second, \cite{lecuyer2021practical} show that adaptively choosing the noise multiplier and batch size based on optimization indicators can meaningfully boost the performance of DP-SGD. However, changing these parameters adaptively during each iteration changes the implicity privacy budget allocated to each iteration. Maximizing these performance improvements relies a tight accounting of fully adaptive composition
+\paragraph{Improved Private Optimization.} Second, \cite{lecuyer2021practical} show that adaptively choosing the noise multiplier and batch size based on optimization indicators can meaningfully boost the performance of DP-SGD. However, changing these parameters adaptively during each iteration changes the implicit privacy budget allocated to each iteration. Maximizing these performance improvements relies on tight accounting of fully adaptive composition
 
 \subsection{Main Research Goals}
 
-In order to increase the practicality of private ML, I propose to develop theoretical improvements in the privacy accounting of subsampling as well as composition. The primary goal for subsampling is to develop an exact accounting of DP-SGD under shuffling. The main goal for composition is to develop a general theory of fully adaptive composition, which is currently not available. A directly downstream goal is apply this new theory to the problems of repeated private model training as well as to optimization of the privacy budget allocation during a single private training run.
+In order to increase the practicality of private ML, I propose to develop theoretical improvements in the privacy accounting of subsampling as well as composition. The primary goal for subsampling is to develop an exact accounting of DP-SGD under shuffling. The main goal for composition is to develop a general theory of fully adaptive composition, which is currently not available. A directly downstream goal is to apply this new theory to the problems of repeated private model training as well as to optimization of the privacy budget allocation during a single private training run.
 
 \Cref{sec:prelims} describes the main principles of exact PLD-based privacy accounting. Please note that it may be easier to skip this section on a first reading as it is technical and~\Cref{sec:shuffle,sec:filter} can generally be understood without it.
 
 \Cref{sec:shuffle} covers the proposed research agenda for exact privacy accounting of shuffled DP-SGD. That work is partially complete. Collaborators and I have developed an accounting for a special case and disproved an open conjecture. The next goal is to show that the special case already captures the general case.
 
-\Cref{sec:filter} discusses the proposed research agenda and my current results for fully adaptive composition. That work is largely complete. Collaborators and I have written a preprint \cite{regehr2026privacy} describing a general theory for fully adaptive composition and presenting its main implications. The next goal is to prepare a followup work demonstrating its application to the two downstream problems for private learning identified in~\Cref{subsec:intro_filter}
+\Cref{sec:filter} discusses the proposed research agenda and my current results for fully adaptive composition. That work is largely complete. Collaborators and I have written a preprint \cite{regehr2026privacy} describing a general theory for fully adaptive composition and presenting its main implications. The next goal is to prepare a followup work demonstrating its application to the two downstream problems for private learning identified in~\Cref{subsec:intro_filter}.
+
+I intend to complete these outstanding items in Winter 2027 so that I am ready to present a thesis in Spring 2027.
 
 % We make the following important contributions towards fully understanding privacy filters:
 % \begin{itemize}

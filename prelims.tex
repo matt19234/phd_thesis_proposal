@@ -1,7 +1,7 @@
 \section{Fundamentals of Privacy Accounting}
 \label{sec:prelims}
 
-In this section, I present the basic theoretical principles of exact privacy accounting.
+In this section, we present the basic theoretical principles of exact privacy accounting.
 These principles form an axiomatic framework of differential privacy that subsumes the classical concept of $(\eps, \delta)$-DP.
 Many of these principles have already been understood in prior work, though a couple of things are novel, as we will see.
 
@@ -166,7 +166,7 @@ Moreover, like PLDs, hockey-stick curves also capture adaptive composition in a 
     \end{align*}
 \end{proposition}
 
-Our last characterization of privacy is given the Type I/Type II error tradeoff curve, also known as the $f$-DP framework of privacy \cite{DongRS19}.
+Our last characterization of privacy is given by the Type I/Type II error tradeoff curve, also known as the $f$-DP framework of privacy \cite{DongRS19}.
 
 \begin{definition}
     Let $(P, Q)$ be distributions on $\Omega$.
@@ -198,10 +198,10 @@ The well-known Neyman--Pearson lemma states that the optimal testing rule thresh
 
 For convenience, we denote the tradeoff curve corresponding to a PLD $L$ as $\tau_L$.
 It is common to represent the privacy characteristics of a mechanism by either its hockey-stick curve or its tradeoff curve.
-We show that there is a natural link between these representations via inversion and convex conjugacy.
+I show that there is a natural link between these representations via inversion and convex conjugacy.
 For a tradeoff function $\tau$ of a testing problem $(P, Q)$, we write $\tau^{-1}(\beta) := \inf\{\alpha \in [0, 1] : \tau(\alpha) \leq \beta\}$ for its inverse, namely the tradeoff curve for the testing problem $(Q, P)$.
 For a convex function $g$, we denote its convex conjugate by $g^*(y) := \sup_{x \in \mathbb{R}} xy - g(x)$.
-Note that we can extend tradeoff functions to the real-line by setting them to $\infty$ outside their support $[0, 1]$.
+Note that we can extend tradeoff functions to the real line by setting them to $\infty$ outside their support $[0, 1]$.
 Note that a special case of the following formula appears in \cite{DongRS19} (Prop 2.12) for symmetric tradeoff functions but this generalization is new to the best of my knowledge.
 It also appears independently as Lemma 10 in \cite{glasserman2026privacy}.
 

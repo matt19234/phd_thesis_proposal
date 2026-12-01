@@ -4,7 +4,7 @@
 \subsection{Analyzing the Privacy Loss of DP-SGD}
 
 We begin by formalizing the DP-SGD family of algorithms and setting up the basic principles for its privacy analysis.
-\Cref{alg:dpsgd} show the general structure of DP-SGD under a generic subsampling mechanism $\cG$ \cite{chua2024private}.
+\Cref{alg:dpsgd} shows the general structure of DP-SGD under a generic subsampling mechanism $\cG$ \cite{chua2024private}.
 Note that, for a vector $g \in \bR^d$, we write $[g]_C := \textrm{proj}_{C\bB_d}(g)$ for the vector with the same direction but with magnitude clipped to at most $C$.
 That is, DP-SGD operates by sampling batches, forming the average clipped gradient for each batch, and applying a noisy SGD update where the noise scales with the clipping radius $C$ and a variable \textit{noise multiplier} $\sigma$.
 
@@ -14,7 +14,7 @@ That is, DP-SGD operates by sampling batches, forming the average clipped gradie
     \label{alg:dpsgd}
     \begin{algorithmic}
         \PARAMETERS
-        Differentiable loss $\ell : \R^d \times \cX \to \R^d$,
+        Differentiable loss $\ell : \R^d \times \cX \to \R$,
         \STATE\phantom{{\bf Param}} Batch generator $\cG$, expected batch size $b$,
         \STATE\phantom{{\bf Param}} initial state $w_0$, clipping norm $C$, noise scale $\sigma$.
         \REQUIRE Dataset $\bm{x} = (x_1, \ldots, x_n)$.
@@ -30,7 +30,7 @@ That is, DP-SGD operates by sampling batches, forming the average clipped gradie
 
 Analyzing the privacy characteristics of every instance of~\Cref{alg:dpsgd} separately is difficult because the final released iterate $w_T$ depends on all previous iterates $w_1, \dots, w_{T-1}$.
 It is in general difficult to predict the privacy costs of a process involving hidden state, whereas it is much easier to understand the privacy cost of a composed interaction.
-For this reason, a very typical simplification is to instead analyze the privacy characteristics of the entire trajectory $(w_1, \dots, w_T)$, which is no less privacy than $w_T$ alone.
+For this reason, a very typical simplification is to instead analyze the entire trajectory $(w_1, \dots, w_T)$, which is at most as private as $w_T$ alone.
 Under normal circumstances, iterated private interaction with a dataset gradually leaks more information over time, so it may be reasonable to assume that $w_T$ contains essentially as much private information as $(w_1, \dots, w_T)$.
 Paradoxically, however, \cite{feldman2018privacy} demonstrate that, at least in the convex setting, a phenomenon of \textit{privacy amplification by iteration} occurs.
 More generally, when a private interaction is governed by a contractive operator, the iterates $w_1, w_2, \dots$ may become more private over time.
@@ -43,7 +43,7 @@ For this reason, we will follow the convention in the literature of analyzing th
 Another related difficulty of analyzing DP-SGD is that its privacy cost may depend significantly on the particular loss landscape and gradient structure of the data.
 The literature convention is to replace the unpredictable gradient calls $\nabla_{\bm{w}} \ell(\bm{w}; x)$ with a generic adaptive query $\cA(h; x)$ that may inspect the entire prior trajectory $h$.
 Combining the query abstraction $\cA$ with the release of all iterates leads to~\Cref{alg:ablq} \cite{chua2024private}.
-Critically, $w_T$ is at least as private as $(w_1, \dots, w_T)$, which can be recovered the average gradients for each batch expressed an adaptive query $\cA$.
+Critically, $w_T$ is at least as private as $(w_1, \dots, w_T)$, which can be recovered from the average gradients for each batch expressed an adaptive query $\cA$.
 As a result,
 \[
     \pld(\textrm{DP-SGD}_\cG) \preceq \sup_\cA \pld(\textrm{ABLQ}_{\cA,\cG}).
@@ -114,7 +114,7 @@ The shuffling subsampler
     \pi \sim \textrm{Unif}(\textrm{perm}(\{1, \dots, n\}))
 \]
 shuffles the entire dataset uniformly at random and divides it into $b$-sized batches ($b \mid n$).
-While there is an existing line of work on the privacy characteristics of shuffling generally and for DP-SGD \cite{balle2019privacy, erlingsson2019amplification, feldman2022hiding, feldman2023stronger}, these works focus on lossy scalar forms of privacy such as $(\eps, \delta)$)-DP and R\'enyi DP.
+While there is an existing line of work on the privacy characteristics of shuffling generally and for DP-SGD \cite{balle2019privacy, erlingsson2019amplification, feldman2022hiding, feldman2023stronger}, these works focus on lossy scalar forms of privacy such as $(\eps, \delta)$-DP and R\'enyi DP.
 % mention history of analyzing it
 % - \cite{balle2019privacy}: blanket
 % - \cite{erlingsson2019amplification}: reduce the analysis of shuffling to swapping the differing record with a uniformly random record.
@@ -124,7 +124,7 @@ While there is an existing line of work on the privacy characteristics of shuffl
 An exact PLD-based accounting of shuffling is currently unknown.
 Consequently, it has been common practice to perform shuffling during learning while carrying out accounting based on a more well-understood subsampling such as Poisson \cite{google23dpfy-ml}.
 Unfortunately, prior work (including my own) shows these practices can lead to significant underestimation of privacy loss \cite{chua2024private, lebeda2025avoiding}.
-In order to obtain maximum utility of shuffled DP-SGD and to understood more fully the privacy of shuffling, I propose to develop an exact PLD-based accounting of DP-SGD under shuffling.
+In order to obtain maximum utility of shuffled DP-SGD and to understand more fully the privacy of shuffling, I propose to develop an exact PLD-based accounting of DP-SGD under shuffling.
 
 As a starting point, Conjecture 3.2 of \cite{chua2024private} offers a claim that the PLD privacy cost of shuffled DP-SGD is bounded as follows.
 For analysis of shuffling, it is convenient to consider the zero-one-out adjacency, which asserts that $D_1 \sim D_2$ if $D_2$ is obtained from $D_1$ by replacing a single record with a special empty record $\bot$ so that $\cA(\cdot; \bot) = \bm{0}$ \cite{chua2024private}.
@@ -133,7 +133,7 @@ For analysis of shuffling, it is convenient to consider the zero-one-out adjacen
     \label{conj:shuffle}
     For any $b$ dividing $n$, we have
     \[
-        \pld(\textrm{ABLQ}_{\cA,\textrm{shuffle}_b}) = \pld(P \parallel Q)
+        \sup_\cA \pld(\textrm{ABLQ}_{\cA,\textrm{shuffle}_b}) = \pld(P \parallel Q)
     \]
     where $T = n/b$ and
     \[
@@ -142,13 +142,13 @@ For analysis of shuffling, it is convenient to consider the zero-one-out adjacen
     \]
 \end{conjecture}
 
-I and my collaborator Ethan Leeman have made significant progress by showing an exact accounting for \textit{homogeneous} queries that treat non-canary elements of the dataset identically.
-That is, given a zero-one-out adjacent pair $(x_1, \dots, x_{n-1}, x_n)$ and $(x_1, \dots, x_{n-1}, \bot)$, we say that the queries specified by $\cA$ are homogenous if $\cA(\cdot; x_i) = \cA(\cdot; x_j)$ for $1 \leq i < j < n$.
+My collaborator Ethan Leeman and I have made significant progress by showing an exact accounting for \textit{homogeneous} queries that treat non-canary elements of the dataset identically.
+That is, given a zero-one-out adjacent pair $(x_1, \dots, x_{n-1}, x_n)$ and $(x_1, \dots, x_{n-1}, \bot)$, we say that the queries specified by $\cA$ are homogeneous if $\cA(\cdot; x_i) = \cA(\cdot; x_j)$ for $1 \leq i < j < n$.
 In unpublished and preliminary work, we have proved the following result, showing that the privacy cost of shuffled DP-SGD (batch size $1$) under homogeneous queries is determined by dynamic programming.
 % we are coauthors from \cite{regehr2026privacy}
 
 \begin{theorem}
-    The worst-case hockey-stick curve of $\textrm{ABLQ}_{\cA,\textrm{shuffle}_1}$ for homogenous queries is
+    The worst-case hockey-stick curve of $\textrm{ABLQ}_{\cA,\textrm{shuffle}_1}$ for homogeneous queries is
     \[
         \sup_{\cA \text{ homogeneous}} H_\alpha(\textrm{ABLQ}_{\cA,\textrm{shuffle}_1}) = \frac{1}{T} V_T(0)
     \]
@@ -163,19 +163,19 @@ In unpublished and preliminary work, we have proved the following result, showin
     \]
 \end{theorem}
 
-To prove this, the main idea is to show that an adversarial homogenous query $\cA(g_1, \dots, g_t; x)$ may compress the history $g_1, \dots, g_t$ into a small Markov state, which we call $z$ here.
+To prove this, the main idea is to show that an adversarial homogeneous query $\cA(g_1, \dots, g_t; x)$ may compress the history $g_1, \dots, g_t$ into a small Markov state, which we call $z$ here.
 This Markov state essentially measures a proxy for the total privacy loss realized so far.
-A each step, a corresponding $u$ on the surface of the unit ball is selected as the query outcome maximizing overall privacy loss.
+At each step, a corresponding $u$ on the surface of the unit ball is selected as the query outcome maximizing overall privacy loss.
 
 Now, recall from~\Cref{sec:prelims} that we can recover the PLD exactly from the hockey-stick curve, so this is an exact privacy characterization.
 In any case, with appropriate discretization and numerical integration, this dynamic programming solution is computable to arbitrary precision.
 In particular, \Cref{fig:shuffle_conj_counterexample} shows that~\Cref{conj:shuffle} (Conjecture 3.2 of \cite{chua2024private}) is unfortunately false.
-The failure of the conjecture is not too large in low dimenions and for small numbers of iterations, though it is likely this gap grows large for many iterations.
+The failure of the conjecture is not too large in low dimensions and for small numbers of iterations, though it is likely this gap grows large for many iterations.
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=0.75\linewidth]{plots/shuffle_conj_counterexample.pdf}
-    \caption{Privacy Curves $\delta(\eps)$ for neighbouring pairs of $P,Q$ from~\Cref{conj:shuffle} against an adaptive adversary in $d=2$ dimensions for $T=2$ iterations. The left graph are the privacy curves. Ihe right graph is the same plot $\delta(P \parallel Q)$ subtracted away. Credit for plot to Ethan Leeman.}
+    \caption{Privacy Curves $\delta(\eps)$ for neighbouring pairs of $P,Q$ from~\Cref{conj:shuffle} against an adaptive adversary in $d=2$ dimensions for $T=2$ iterations. The left graph shows the privacy curves. The right graph is the same plot with $\delta(P \parallel Q)$ subtracted away. Credit for plot to Ethan Leeman.}
     \label{fig:shuffle_conj_counterexample}
 \end{figure}
 
