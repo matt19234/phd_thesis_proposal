@@ -310,8 +310,8 @@ about 50\%) more pure DP queries than the na\"ive GDP filter.
 Perhaps more notably, I show that this is asymptotically optimal in the sense that no more pure DP queries can be permitted, even without any adaptivity at all \cite{regehr2026privacy}.
 \Cref{fig:gdp_res_filter} provides empirical evidence in closely matching this theoretical prediction in a realistic parameter regime.
 
-% \begin{figure}[htbp]
-\begin{figure}[H]
+\begin{figure}[htbp]
+% \begin{figure}[H]
     \centering
     \begin{subfigure}[t]{0.32\textwidth}
         \centering
@@ -338,17 +338,14 @@ Perhaps more notably, I show that this is asymptotically optimal in the sense th
 
 \subsection{Applications to Private Learning}
 
-Fully adaptive composition is key to private ML in the following two ways.
-
-\paragraph{Repeated and Flexible Private Training.} First, it may be desirable to enable repeated training of a model while varying parameters controlling the privacy cost, namely the noise multiplier $\sigma$ and the batch size $b$/subsampling rate $\gamma$. For example, a company may offer private model training as a service to its users while offering the user flexibility in how much privacy budget is allocated to each training run \cite{lecuyer2019privacy}. In this setting, we must design a privacy filter that handles queries running DP-SGD for a large number of iterations. The filter should be designed so that, regardless of the user's free choices, the user is able to issue nearly as many training requests adaptively as if they had decided up front how much budget to allocate every request.
-
-\paragraph{Improved Private Optimization.} Improvements in fully adaptive composition can also be very helpful during individual iterations of a single training run. \cite{lecuyer2021practical} show that adaptively choosing the noise multiplier and batch size based on optimization indicators can meaningfully boost the performance of DP-SGD. However, changing these parameters adaptively during optimization changes the implicity privacy budget allocated to each iteration. As a result, realizing and maximizing these performance improvements relies on a privacy filter that handles queries corresponding to indivividual iterations of DP-SGD.
+As discussed in the motivation for this thesis proposal, developments in fully adaptive composition have two clear applications to private learning. First, it may be desirable to enable repeated training of a model while varying parameters controlling the privacy cost, namely the noise multiplier $\sigma$ and the batch size $b$ (or subsampling rate $\gamma$) \cite{lecuyer2019privacy}. In this setting, we must design a privacy filter that handles queries running DP-SGD for a large number of iterations. The filter should be designed so that, regardless of the user's free choices, the user is able to issue nearly as many training requests adaptively as if they had decided up front how much budget to allocate every request. Secondly, DP-SGD performance can be boosted by adaptively adjusting the noise multiplier and batch size during a single training run \cite{lecuyer2021practical}. Realizing these performance improvements relies on a privacy filter that handles queries corresponding to indivividual iterations of DP-SGD. Ideally, in order to maximize utility, the filter should accept nearly as many such queries as if they were issued non-adaptively.
 
 We have shown that, although full adaptivity comes with a cost in general, this cost can be driven to zero asymptotically by a careful choice of residual budget updates.
 Consequently, for both of these cases, I expect that it is possible to design a residue structure enabling nearly free full adaptivity.
 
 I have developed a preliminary residual structure that may yield the desired asymptotic result for both of these cases simultaneously.
-The main idea I am exploring is a modification of the Gaussian residue to include a Poisson-shaped error term that smoothly handle non-Gaussian components of each query.
+The idea is to modify the Gaussian residue to include a Poisson-shaped error term that smoothly handles non-Gaussian components of each query.
 Preliminary calculations show that this residue filter should handle adaptively repeated private training with asymptotically vanishing overhead.
 The next task is to determine whether the same filter can handle individual iterations of DP-SGD as well in order to support adaptive optimization.
+The larger goal is to complement the theoretical analysis with a more extensive empirical investigation of the new filter's performance on the two targeted applications.
 The goal is to complete this work by the end of Winter 2027.

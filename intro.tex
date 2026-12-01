@@ -39,65 +39,63 @@ Exact composition, while more complex, can be computed efficiently to arbitrary 
 
 \subsection{Privacy Accounting of Subsampling by Shuffling}
 
-\todo{rewrite}
-
-An important component of DP-SGD that requires accurate accounting is dataset subsampling step.
+An important component of DP-SGD that requires accurate accounting is the dataset subsampling step.
 Subsampling is well-known to offer a privacy benefit, often called privacy amplification by subsamping (see, e.g., \cite{BalleBG18, steinkeCompositionAmplification}).
 
-One of the key contributions of \cite{AbadiCGMMTZ16} was the moments accountant, which gives tighter bounds for the mechanism than the generic composition theorems.
+One of the key contributions of the work introducing DP-SGD \cite{AbadiCGMMTZ16} was the moments accountant, which gives tighter bounds for the mechanism than the generic $(\eps, \delta)$-DP composition theorems.
 Later work improved the accountant by giving improved bounds on the R{\'e}nyi Differential Privacy guarantees of the subsampled Gaussian mechanism under both Poisson subsampling and sampling without replacement~\cite{MironovTZ19, wang2018renyi-substitute-wor}.
 
 Even small constant factors in an $(\varepsilon,\delta)$-DP budget are important.
 First, from the definition, such constant factors manifest exponentially in the privacy guarantee.
-Furthermore, when training a model privately with DP-SGD, it has been observed that they can lead to significant differences in the downstream utility, see, e.g., Figure 1 of \cite{DeBHSB22}.
+Furthermore, when training a model privately with DP-SGD, it has been observed that they can lead to significant differences in the downstream utility (see, e.g. Figure 1 of \cite{DeBHSB22}).
 Consequently, ``saving'' such a factor in the value of $\varepsilon$ through tighter analysis can be very valuable.
 While earlier \emph{approximate} techniques for privacy accounting (e.g., moments accountant of~\cite{AbadiCGMMTZ16} and related methods) were lossy, a more recent line of work focuses on \emph{exact} computation of privacy loss by numerically estimating the privacy parameters~\cite{sommerPLD, koskela20-gaussian-variants, koskela21-one-dimensional-outputs, GopiLW21, zhu22-optimal-characteristic-functions}.
 
-Most privacy accounting techniques for DP-SGD assume a version of the algorithm that employs amplification by \emph{Poisson} subsampling.
+Most privacy accounting techniques for DP-SGD assume a version of the algorithm that employs amplification by \emph{Poisson} subsampling, which has well-understood privacy guarantees.
 That is, the batch for each iteration is formed by including each point independently with sampling probability $\gamma$.
-
 Other privacy accountants consider a variant where random batches of a fixed size are selected for each step.
-Note that both of these are inconsistent with the standard method in the non-private setting, where batches are formed by randomly permuting and then partitioning the dataset.
 
-Indeed, the latter approach is much more efficient, and highly-optimized in most libraries.
-Consequently, many works in private machine learning implement a method with the conventional shuffle-and-partition method of batch formation, but employ privacy accountants that assume another method of sampling batches.
-
+Both of these are inconsistent with the standard method in the non-private setting, where batches are formed by randomly shuffling and then partitioning the dataset.
+Indeed, this approach is much more efficient and highly-optimized in most libraries.
+Consequently, many works in private machine learning implement a method with the conventional shuffle-and-partition method of batch formation but employ privacy accountants that assume another method of sampling batches.
 The hope is that small modifications of this sort would have negligible impact on the privacy analysis, justifying privacy accountants for a setting which is \emph{technically} not matching.
-
-
-Concurrent work to this paper by \cite{chua2024private} compares the shuffle-and-partition technique with Poisson subsampling.
-Similarly to our results, they find that the batching method can significantly impact the privacy parameters.
-The main difference is that the concurrent work considers the shuffling sampling scheme, whereas we focus on sampling without replacement in comparison to Poisson subsampling.
+My and co-authors' work \cite{lebeda2025avoiding} as well as the concurrent work \cite{chua2024private} show that the batching method can significantly impact the privacy parameters.
+As a result, the practice of running shuffling while reporting privacy parameters via accounting techniques designed for more well-understood batch samplers may result in substantial underreported privacy loss.
+% This motivates the first major goal of this thesis proposal, which is to develop exact accounting of DP-SGD under shuffling.
+This motivates developing exact accounting of DP-SGD under shuffling.
 
 \subsection{Privacy Accounting of Fully Adaptive Composition}
+\label{subsec:intro_filter}
 
-\todo{rewrite}
+% Another aspect of mechanism design that is key to accounting for and improving private ML is composition.
 
-Theoretical improvements enabling new forms of composition are also necessary for practical DP usage.
-Concurrent composition \cite{vadhan2021concurrent} supports composition of DP mechanisms running over multiple rounds of parallel interactions with the user---such as the sparse vector technique \cite{dwork2009complexity}.
-This is required in systems that handle queries from multiple parties simultaneously where it is not possible to enforce a sequential ordering of the queries.
-Individual users may also run DP computations concurrently with a long-running, multi-step mechanism (see e.g. \cite{kostopoulou2023turbo}).
+% Theoretical improvements enabling new forms of composition are also necessary for practical DP usage.
+% Concurrent composition \cite{vadhan2021concurrent} supports composition of DP mechanisms running over multiple rounds of parallel interactions with the user---such as the sparse vector technique \cite{dwork2009complexity}.
+% This is required in systems that handle queries from multiple parties simultaneously where it is not possible to enforce a sequential ordering of the queries.
+% Individual users may also run DP computations concurrently with a long-running, multi-step mechanism \cite{kostopoulou2023turbo}.
 
 A natural question is whether developments in privacy accounting are compatible with new forms of composition.
 Ideally, more flexible forms of composition come for free, i.e.
 existing results for standard composition can be applied to flexibly composed mechanisms without additional privacy costs.
 Free flexible composition also enables reuse of existing results including tight analyses for specific mechanisms and empirical computational results.
+For instance, concurrent composition \cite{vadhan2021concurrent} supports composition of DP mechanisms running over multiple rounds of parallel interactions with the user---such as the sparse vector technique \cite{dwork2009complexity}.
+This is required in systems that handle queries from multiple parties simultaneously where it is not possible to enforce a sequential ordering of the queries.
+Individual users may also run DP computations concurrently with a long-running, multi-step mechanism \cite{kostopoulou2023turbo}.
 As it turns out, concurrent composition is indeed free for all common forms of privacy \cite{vadhan2023concurrent,lyu2022composition}.
 Specifically, Vadhan and Zhang \cite{vadhan2023concurrent} show that for both $f$-DP (including PLD and approximate DP) and RDP (including zCDP) notions of privacy, concurrent composition can be seen as a post-processing of standard composition and thus has the same cost.
 
-Another form of flexible composition and the subject of this work is fully adaptive composition, which concerns the composition of DP mechanisms with interactively chosen privacy costs.
+Another form of flexible composition and a main subject of this thesis proposal is fully adaptive composition, which concerns the sequential composition of DP mechanisms with interactively chosen privacy costs.
 Standard composition on the other hand requires the privacy costs to be fixed in advance.
 This is insufficient for long-running applications in which analysts interactively re-assess the privacy budget allocated to queries in order to meet operational needs \cite{lecuyer2019privacy,kostopoulou2023turbo,kuchler2024cohere}.
 Fully adaptive analysis can also lead to substantial privacy loss savings through advanced versions of parallel composition \cite{lecuyer2019privacy} and individual (personalized) DP \cite{ebadi2015differential}, which enables data dependent privacy accounting in ML model training \cite{FeldmanZ21,yu2022individual} and measurement systems \cite{tholoniat2024cookie,ghazi2025differential}.
 Fully adaptive composition is formalized in terms of \emph{privacy filters} \cite{RogersRUV16}.
 A privacy filter is an algorithm that monitors an interaction between an analyst and a data curator and permits queries as long as a privacy budget condition is maintained.
 The stopping condition should be as permissive as possible such that the resulting interaction provably satisfies a meaningful privacy guarantee.
-We will informally say that a filter is free if, for a given budget, the filter's stopping condition translates directly into a bound on the privacy cost of the entire filter-analyst interaction with no extra costs.
-We will further call a filter universally free if this is true for any choice of privacy budget.
+% We will informally say that a filter is free if, for a given budget, the filter's stopping condition translates directly into a bound on the privacy cost of the entire filter-analyst interaction with no extra costs.
+% We will further call a filter universally free if this is true for any choice of privacy budget.
 
 As with concurrent composition, a key research question is whether advanced privacy accounting techniques can be used to construct free privacy filters for fully adaptive composition.
-Haney et al.
-\cite{haney2023concurrent} show that concurrent, adaptive composition reduces to adaptive composition.
+Haney et al. \cite{haney2023concurrent} show that concurrent, adaptive composition reduces to adaptive composition.
 Therefore, the full expressivity of both concurrency and adaptivity hinges on the existence of free privacy filters for different notions of DP.
 However, privacy filters are not as well understood as concurrent composition.
 We know that adaptive composition under privacy filters is free for $\epsilon$-DP \cite{RogersRUV16} and R\'enyi-based DP \cite{FeldmanZ21,lecuyer2021practical} (zCDP, RDP).
@@ -107,11 +105,23 @@ However, for $(\epsilon, \delta)$-DP filters, the best known filter by Whitehous
 \cite{WRRW23} extends the RDP filter of Feldman and Zrnic~\cite{FeldmanZ21} to approximate RDP and zCDP, enabling a filter based on lossy translation from $(\epsilon, \delta)$-DP to approximate zCDP \cite{bun2016concentrated}.
 This yields an $(\epsilon, \delta)$-DP privacy filter that is asymptotically free but with worse constants than non-adaptive composition due to translation loss.
 Even less is known about filters under exact forms of privacy.
-We study the \emph{natural filter} in which the realized privacy costs of each query are composed by exact accounting and the realized total cost is compared to a fixed budget.
+% The second major goal of this thesis proposal is to study the \emph{natural filter} in which the realized privacy costs of each query are composed by exact accounting and the realized total cost is compared to a fixed budget.
 
-\subsection{Main Research Question}
+In addition to improving practical DP usage in general, advances in accounting of fully adaptive composition are key to private ML in the following two ways.
 
-\todo{}
+\paragraph{Repeated and Flexible Private Training.} First, it may be desirable to enable repeated training of a model while varying parameters controlling the privacy cost. For example, a company may offer private model training as a service to its users while offering the user flexibility in how much privacy budget is allocated to each training run \cite{lecuyer2019privacy}. A tight accounting of this fully adaptive interaction allows the maximum number of training runs to performed while respecting the same privacy budget.
+
+\paragraph{Improved Private Optimization.} Second, \cite{lecuyer2021practical} show that adaptively choosing the noise multiplier and batch size based on optimization indicators can meaningfully boost the performance of DP-SGD. However, changing these parameters adaptively during each iteration changes the implicity privacy budget allocated to each iteration. Maximizing these performance improvements relies a tight accounting of fully adaptive composition
+
+\subsection{Main Research Goals}
+
+In order to increase the practicality of private ML, I propose to develop theoretical improvements in the privacy accounting of subsampling as well as composition. The primary goal for subsampling is to develop an exact accounting of DP-SGD under shuffling. The main goal for composition is to develop a general theory of fully adaptive composition, which is currently not available. A directly downstream goal is apply this new theory to the problems of repeated private model training as well as to optimization of the privacy budget allocation during a single private training run.
+
+\Cref{sec:prelims} describes the main principles of exact PLD-based privacy accounting. Please note that it may be easier to skip this section on a first reading as it is technical and~\Cref{sec:shuffle,sec:filter} can generally be understood without it.
+
+\Cref{sec:shuffle} covers the proposed research agenda for exact privacy accounting of shuffled DP-SGD. That work is partially complete. Collaborators and I have developed an accounting for a special case and disproved an open conjecture. The next goal is to show that the special case already captures the general case.
+
+\Cref{sec:filter} discusses the proposed research agenda and my current results for fully adaptive composition. That work is largely complete. Collaborators and I have written a preprint \cite{regehr2026privacy} describing a general theory for fully adaptive composition and presenting its main implications. The next goal is to prepare a followup work demonstrating its application to the two downstream problems for private learning identified in~\Cref{subsec:intro_filter}
 
 % We make the following important contributions towards fully understanding privacy filters:
 % \begin{itemize}

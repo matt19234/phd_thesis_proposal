@@ -5,8 +5,6 @@ In this section, I present the basic theoretical principles of exact privacy acc
 These principles form an axiomatic framework of differential privacy that subsumes the classical concept of $(\eps, \delta)$-DP.
 Many of these principles have already been understood in prior work, though a couple of things are novel, as we will see.
 
-Please note that it may be easier to skip this section on a first reading as it is technical and~\Cref{sec:shuffle,sec:filter} can generally be understood without it.
-
 Differential privacy is the study of randomized algorithms (called mechanisms) $M : \cD \to \cY$ where $\cD$ denotes a space of datasets containing sensitive information.
 Differential privacy requires that an adversary should not gain much statistical advantage for inferring whether the mechanism was run on dataset $D_1 \in \cD$ or a second dataset $D_2 \in \cD$, when the datasets are close to each other in some sense.
 That is, the distributions of $M(D_1)$ and $M(D_2)$ should be difficult to distinguish from one another in the hypothesis testing sense, and this should hold uniformly for any close datasets.
